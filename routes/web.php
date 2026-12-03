@@ -74,8 +74,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', function () {
         $store = Store::with([
-            'products.category',
-            'orders' => fn ($q) => $q->with(['user', 'items.product'])->latest(),
+            'products' => fn ($q) => $q->with('category')
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating'),
+            'orders' => fn ($q) => $q->with(['user', 'items.product', 'reviews.product'])->latest(),
         ])
             ->where('user_id', Auth::id())
             ->firstOrFail();

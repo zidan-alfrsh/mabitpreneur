@@ -142,6 +142,11 @@
                                     Harga: <strong style="color: #18181b;">Rp {{ number_format($product->price, 0, ',', '.') }}</strong>
                                     &bull; Stok: <strong style="color: #18181b;">{{ $product->stock }}</strong>
                                     &bull; Berat: {{ $product->weight }} gr
+                                    @if(($product->reviews_count ?? 0) > 0)
+                                        &bull; <span style="color: #f59e0b;">&#9733;</span>
+                                        <strong style="color: #18181b;">{{ number_format((float) $product->reviews_avg_rating, 1) }}</strong>
+                                        <span>({{ $product->reviews_count }} ulasan)</span>
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -266,6 +271,35 @@
                             <p style="font-size: 0.75rem; color: #047857; font-weight: 600; margin: 0;">
                                 No. Resi / Catatan: {{ $order->tracking_number }}
                             </p>
+                        @endif
+
+                        {{-- Ulasan Pembeli (Muncul Jika Pembeli Sudah Memberi Rating) --}}
+                        @if($order->reviews->isNotEmpty())
+                            <div style="margin-top: 0.95rem; padding: 0.95rem 1.15rem; border-radius: 1rem; background-color: #fffbeb; border: 1px solid #fde68a;">
+                                <span style="display: block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #92400e; margin-bottom: 0.5rem;">
+                                    Ulasan Pembeli
+                                </span>
+                                <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+                                    @foreach($order->reviews as $review)
+                                        <div style="font-size: 0.8rem; color: #18181b;">
+                                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                                                <strong>{{ $review->product->name ?? 'Produk' }}</strong>
+                                                <span style="color: #f59e0b; font-size: 0.85rem;">
+                                                    @for($s = 1; $s <= 5; $s++)
+                                                        {{ $s <= $review->rating ? '★' : '☆' }}
+                                                    @endfor
+                                                </span>
+                                                <span style="font-size: 0.72rem; font-weight: 700; color: #78350f;">({{ $review->rating }}/5)</span>
+                                            </div>
+                                            @if($review->comment)
+                                                <p style="margin: 0.25rem 0 0; font-size: 0.78rem; color: #52525b; font-style: italic;">
+                                                    &ldquo;{{ $review->comment }}&rdquo;
+                                                </p>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
                         @endif
                     </div>
                 @endforeach
