@@ -10,6 +10,8 @@ use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use App\Http\Controllers\Seller\StoreController as SellerStoreController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -25,7 +27,7 @@ Route::get('/', function () {
         ->withCount('reviews')
         ->withAvg('reviews', 'rating')
         ->where('is_active', true)
-        ->whereHas('store', fn ($q) => $q->where('is_verified', true))
+        ->whereHas('store', fn($q) => $q->where('is_verified', true))
         ->latest()
         ->get();
 
@@ -74,10 +76,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', function () {
         $store = Store::with([
-            'products' => fn ($q) => $q->with('category')
+            'products' => fn($q) => $q->with('category')
                 ->withCount('reviews')
                 ->withAvg('reviews', 'rating'),
-            'orders' => fn ($q) => $q->with(['user', 'items.product', 'reviews.product'])->latest(),
+            'orders' => fn($q) => $q->with(['user', 'items.product', 'reviews.product'])->latest(),
         ])
             ->where('user_id', Auth::id())
             ->firstOrFail();
@@ -90,6 +92,8 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 
     Route::resource('products', SellerProductController::class)->except(['index', 'show']);
     Route::patch('/orders/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::get('/reports', [SellerReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [SellerReportController::class, 'exportCsv'])->name('reports.export');
 });
 
 // Area Super Admin Mabitpreneur
@@ -122,6 +126,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
 
         return back()->with('success', 'Status verifikasi toko berhasil diperbarui.');
     })->name('stores.verify');
+
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
 });
 
 // Webhook Midtrans
