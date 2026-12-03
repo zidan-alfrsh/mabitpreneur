@@ -130,10 +130,106 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-zinc-200/70 bg-white py-8 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 lowercase">
-            <span class="font-semibold text-zinc-700">mabitpreneur</span>
-            <span>&copy; {{ date('Y') }} mabitpreneur. platform wirausaha mahasiswa.</span>
+    <footer class="border-t border-zinc-200/80 bg-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="padding-top: 3rem; padding-bottom: 2.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.25rem;">
+                {{-- Kolom 1: Identitas Brand --}}
+                <div style="max-width: 22rem;">
+                    <a href="{{ route('home') }}" style="display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none;">
+                        <img src="{{ asset('images/logo.svg') }}"
+                             alt="logo mabitpreneur"
+                             style="height: 1.85rem; width: auto; object-fit: contain;">
+                        <span class="font-extrabold text-xl tracking-tight lowercase text-zinc-900">
+                            mabitpreneur
+                        </span>
+                    </a>
+                    <p style="font-size: 0.8125rem; color: #71717a; line-height: 1.6; margin: 0.85rem 0 1.1rem;">
+                        Platform marketplace dan inkubator wirausaha mahasiswa untuk memasarkan karya, kuliner, dan produk kreatif secara mandiri.
+                    </p>
+                    <div style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border-radius: 9999px; background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.7rem; font-weight: 700;">
+                        <span style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background-color: #10b981;"></span>
+                        <span>Komunitas Wirausaha Mahasiswa</span>
+                    </div>
+                </div>
+
+                {{-- Kolom 2: Navigasi Cepat --}}
+                <div>
+                    <h3 style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #18181b; margin: 0 0 0.95rem;">
+                        Navigasi
+                    </h3>
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.8125rem;">
+                        <li>
+                            <a href="{{ route('home') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                Beranda &amp; Katalog
+                            </a>
+                        </li>
+                        @auth
+                            @if(auth()->user()->isCustomer())
+                                <li>
+                                    <a href="{{ route('cart.index') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                        Keranjang Belanja
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('orders.index') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                        Pesanan Saya
+                                    </a>
+                                </li>
+                            @elseif(auth()->user()->isSeller())
+                                <li>
+                                    <a href="{{ route('seller.dashboard') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                        Dashboard Toko
+                                    </a>
+                                </li>
+                            @elseif(auth()->user()->isSuperAdmin())
+                                <li>
+                                    <a href="{{ route('admin.dashboard') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                        Dashboard Admin
+                                    </a>
+                                </li>
+                            @endif
+                        @else
+                            <li>
+                                <a href="{{ route('login') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                    Masuk Akun
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('register') }}" style="color: #52525b; text-decoration: none;" class="hover:text-emerald-600 transition">
+                                    Daftar &amp; Buka Toko
+                                </a>
+                            </li>
+                        @endauth
+                    </ul>
+                </div>
+
+                {{-- Kolom 3: Dukungan Transaksi --}}
+                <div>
+                    <h3 style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #18181b; margin: 0 0 0.95rem;">
+                        Layanan Transaksi
+                    </h3>
+                    <p style="font-size: 0.75rem; color: #71717a; margin: 0 0 0.75rem; line-height: 1.5;">
+                        Mendukung pembayaran instan serta pengiriman ekspedisi maupun ambil langsung di kampus.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                        <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #fafafa; border: 1px solid #e4e4e7; font-size: 0.7rem; font-weight: 700; color: #3f3f46;">
+                            Midtrans Payment
+                        </span>
+                        <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #fafafa; border: 1px solid #e4e4e7; font-size: 0.7rem; font-weight: 700; color: #3f3f46;">
+                            RajaOngkir
+                        </span>
+                        <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #fafafa; border: 1px solid #e4e4e7; font-size: 0.7rem; font-weight: 700; color: #3f3f46;">
+                            Pickup Kampus
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Baris Hak Cipta Bawah --}}
+            <div style="margin-top: 2.25rem; padding-top: 1.35rem; border-top: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.75rem; color: #a1a1aa;">
+                <span>&copy; {{ date('Y') }} <strong style="color: #52525b;">mabitpreneur</strong>. Seluruh hak cipta dilindungi.</span>
+                <span>Dibangun untuk ekosistem wirausaha mahasiswa.</span>
+            </div>
         </div>
     </footer>
 
