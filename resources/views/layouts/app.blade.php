@@ -12,6 +12,16 @@
     <style>
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.2' stroke='%2352525b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.9rem center;
+            background-size: 1rem 1rem;
+            padding-right: 2.5rem !important;
+        }
     </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
@@ -47,6 +57,23 @@
                             Dashboard Toko
                         </a>
                     @else
+                        {{-- 1. Tombol Keranjang khusus Customer --}}
+                        @php
+                            $cartCount = \App\Models\Cart::where('user_id', auth()->id())->sum('quantity');
+                        @endphp
+                        <a href="{{ route('cart.index') }}"
+                           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full transition {{ request()->routeIs('cart.*') ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-zinc-700 hover:bg-zinc-100 font-medium' }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                            </svg>
+                            <span>Keranjang</span>
+                            @if($cartCount > 0)
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-600 text-white">
+                                    {{ $cartCount }}
+                                </span>
+                            @endif
+                        </a>
+
                         <span class="px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             {{ auth()->user()->name }}
@@ -81,6 +108,15 @@
         <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-5">
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-sm font-medium">
                 {{ session('success') }}
+            </div>
+        </div>
+    @endif
+
+    {{-- 2. Notifikasi Error (misal stok tidak mencukupi) --}}
+    @if(session('error'))
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+            <div class="p-4 rounded-2xl bg-red-50 border border-red-200/80 text-red-700 text-sm font-medium">
+                {{ session('error') }}
             </div>
         </div>
     @endif

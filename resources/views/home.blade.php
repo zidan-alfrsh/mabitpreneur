@@ -98,11 +98,24 @@
 
                 @auth
                     @if(auth()->user()->isCustomer())
-                        <button type="button" class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer">
-                            + Keranjang
-                        </button>
+                        @if($product->stock > 0)
+                            <form action="{{ route('cart.store', $product) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95">
+                                    + Keranjang
+                                </button>
+                            </form>
+                        @else
+                            <span class="px-4 py-2.5 rounded-full bg-zinc-200 text-zinc-500 text-xs font-semibold">
+                                Stok Habis
+                            </span>
+                        @endif
                     @endif
                 @else
+                    <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                        Beli Sekarang
+                    </a>
+                @endauth
                     <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-semibold transition">
                         Beli Sekarang
                     </a>
