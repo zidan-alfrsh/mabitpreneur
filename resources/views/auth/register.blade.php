@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Akun — Mabitpreneur')
+@section('title', 'daftar — mabitpreneur')
 
 @section('content')
-<div class="max-w-lg mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-    <h1 class="text-2xl font-bold text-slate-900 mb-1">Daftar Akun Baru</h1>
-    <p class="text-sm text-slate-500 mb-6">Bergabung sebagai pembeli atau buka toko mahasiswa Bina Tauhid.</p>
+<div class="max-w-lg mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-zinc-200/80">
+    <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900 mb-1">Buat Akun Baru</h1>
+    <p class="text-sm text-zinc-500 mb-7">Mulai belanja atau buka toko mahasiswa di mabitpreneur.</p>
 
     @if($errors->any())
-        <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-            <ul class="list-disc list-inside">
+        <div class="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs">
+            <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -20,57 +20,57 @@
     <form action="{{ route('register') }}" method="POST" class="space-y-4">
         @csrf
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Daftar Sebagai</label>
-            <select name="role" id="roleSelect" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Daftar Sebagai</label>
+            <select name="role" id="roleSelect" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
                 <option value="customer" {{ old('role') === 'customer' ? 'selected' : '' }}>Customer (Pembeli)</option>
-                <option value="seller" {{ old('role') === 'seller' ? 'selected' : '' }}>Seller (Mahasiswa Penjual)</option>
+                <option value="seller" {{ old('role') === 'seller' ? 'selected' : '' }}>Seller (Penjual Mahasiswa)</option>
             </select>
         </div>
 
         <div id="storeNameField" class="{{ old('role') === 'seller' ? '' : 'hidden' }}">
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Toko</label>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Nama Toko</label>
             <input type="text" name="store_name" value="{{ old('store_name') }}" placeholder="Contoh: Kedai Kopi Mahasiswa"
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Nama Lengkap</label>
             <input type="text" name="name" value="{{ old('name') }}" required
-                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" required
-                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">No. WhatsApp / HP</label>
+                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">No. WhatsApp / HP</label>
                 <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="0812..."
-                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Alamat Lengkap</label>
-            <textarea name="address" rows="2" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">{{ old('address') }}</textarea>
+            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Alamat Lengkap</label>
+            <textarea name="address" rows="2" required class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">{{ old('address') }}</textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Password</label>
                 <input type="password" name="password" required
-                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Konfirmasi Password</label>
+                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Konfirmasi Password</label>
                 <input type="password" name="password_confirmation" required
-                    class="w-full px-3.5 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600">
+                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 transition">
             </div>
         </div>
 
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+        <button type="submit" class="w-full py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-sm font-bold transition shadow-xs cursor-pointer mt-2">
             Buat Akun
         </button>
     </form>
