@@ -3,125 +3,274 @@
 @section('title', 'Dashboard Toko — mabitpreneur')
 
 @section('content')
-{{-- Header Toko --}}
-<div class="bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-    <div>
-        <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">{{ $store->name }}</h1>
-            @if($store->is_verified)
-                <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-                    Terverifikasi
-                </span>
-            @else
-                <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
-                    Menunggu Verifikasi Admin
-                </span>
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+    .seller-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    @media (min-width: 640px) {
+        .seller-stats-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    .seller-stat-card {
+        background-color: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-radius: 1.5rem;
+        padding: 1.4rem 1.6rem;
+        box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.03);
+        display: block;
+        text-decoration: none;
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    a.seller-stat-card:hover {
+        border-color: #10b981;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -6px rgba(16, 185, 129, 0.14);
+    }
+</style>
+
+<div>
+    {{-- Header Toko --}}
+    <div style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; padding: 1.6rem 1.85rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.03); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+            @if($store->logo)
+                <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; overflow: hidden; border: 1px solid #e4e4e7; flex-shrink: 0;">
+                    <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
             @endif
+
+            <div style="min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900" style="margin: 0;">
+                        {{ $store->name }}
+                    </h1>
+                    @if($store->is_verified)
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; font-size: 0.7rem; font-weight: 700;">
+                            Terverifikasi
+                        </span>
+                    @else
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 9999px; background-color: #fffbeb; color: #b45309; font-size: 0.7rem; font-weight: 700;">
+                            Menunggu Verifikasi Admin
+                        </span>
+                    @endif
+                </div>
+                <p style="font-size: 0.8125rem; color: #71717a; margin: 0.3rem 0 0;">
+                    {{ $store->address }}
+                </p>
+            </div>
         </div>
-        <p class="text-sm text-zinc-500">{{ $store->address }}</p>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+            <a href="{{ route('seller.store.edit') }}"
+               style="padding: 0.7rem 1.2rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #18181b; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
+               class="hover:border-emerald-500 hover:text-emerald-700 transition">
+                Pengaturan Toko
+            </a>
+
+            <a href="{{ route('seller.products.create') }}"
+               class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs">
+                + Tambah Produk
+            </a>
+        </div>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
-    <a href="{{ route('seller.store.edit') }}"
-       style="padding: 0.7rem 1.2rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #18181b; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
-       class="hover:border-emerald-500 hover:text-emerald-700 transition">
-        Pengaturan Toko
-    </a>
+    {{-- 3 Kartu Statistik --}}
+    <div class="seller-stats-grid">
+        <a href="#katalog-toko" class="seller-stat-card">
+            <span style="display: block; font-size: 0.75rem; font-weight: 600; color: #71717a;">Total Produk</span>
+            <span style="display: block; font-size: 1.85rem; font-weight: 800; color: #18181b; margin-top: 0.45rem; line-height: 1;">
+                {{ $store->products->count() }}
+            </span>
+        </a>
 
-    <a href="{{ route('seller.products.create') }}"
-       class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs">
-        + Tambah Produk
-    </a>
-</div>
-</div>
+        <a href="#katalog-toko" class="seller-stat-card">
+            <span style="display: block; font-size: 0.75rem; font-weight: 600; color: #71717a;">Produk Aktif</span>
+            <span style="display: block; font-size: 1.85rem; font-weight: 800; color: #059669; margin-top: 0.45rem; line-height: 1;">
+                {{ $store->products->where('is_active', true)->count() }}
+            </span>
+        </a>
 
-@if(! $store->is_verified)
-    <div class="mb-8 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-800 text-xs sm:text-sm">
-        Toko kamu sedang dalam peninjauan Super Admin. Kamu sudah bisa menambahkan produk sekarang, dan produk akan otomatis tampil di katalog publik setelah toko diverifikasi.
-    </div>
-@endif
-
-{{-- Ringkasan Statistik --}}
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-    <div class="bg-white p-6 rounded-3xl border border-zinc-200/80">
-        <p class="text-xs font-medium text-zinc-500">Total Produk</p>
-        <p class="text-3xl font-extrabold text-zinc-900 mt-1">{{ $store->products->count() }}</p>
-    </div>
-    <div class="bg-white p-6 rounded-3xl border border-zinc-200/80">
-        <p class="text-xs font-medium text-zinc-500">Produk Aktif</p>
-        <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ $store->products->where('is_active', true)->count() }}</p>
-    </div>
-    <div class="bg-white p-6 rounded-3xl border border-zinc-200/80">
-        <p class="text-xs font-medium text-zinc-500">Pesanan Masuk</p>
-        <p class="text-3xl font-extrabold text-zinc-900 mt-1">{{ $store->orders->count() }}</p>
-    </div>
-</div>
-
-{{-- Daftar Produk Toko --}}
-<div class="bg-white rounded-3xl border border-zinc-200/80 overflow-hidden shadow-xs">
-    <div class="px-6 py-5 border-b border-zinc-100 flex items-center justify-between">
-        <h2 class="font-bold text-base text-zinc-900">Katalog Produk Toko</h2>
-        <span class="text-xs text-zinc-400">{{ $store->products->count() }} item</span>
+        <a href="#pesanan-masuk" class="seller-stat-card">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.75rem; font-weight: 600; color: #71717a;">Pesanan Masuk</span>
+                <span style="font-size: 0.7rem; font-weight: 700; color: #059669;">Lihat daftar &darr;</span>
+            </div>
+            <span style="display: block; font-size: 1.85rem; font-weight: 800; color: #18181b; margin-top: 0.45rem; line-height: 1;">
+                {{ $store->orders->count() }}
+            </span>
+        </a>
     </div>
 
-    <div class="divide-y divide-zinc-100">
-        @forelse($store->products as $product)
-            <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-50/60 transition">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-zinc-100 border border-zinc-200/70 overflow-hidden shrink-0 flex items-center justify-center">
-                        @if($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
-                        @else
-                            <span class="font-bold text-zinc-400 text-lg">{{ strtoupper(substr($product->name, 0, 1)) }}</span>
+    {{-- Bagian 1: Katalog Produk Toko --}}
+    <div id="katalog-toko" style="scroll-margin-top: 6rem; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.03);">
+        <div style="padding: 1.4rem 1.75rem; border-bottom: 1px solid #f4f4f5; display: flex; align-items: center; justify-content: space-between;">
+            <h2 style="font-size: 1.05rem; font-weight: 800; color: #18181b; margin: 0;">Katalog Produk Toko</h2>
+            <span style="font-size: 0.75rem; color: #a1a1aa;">{{ $store->products->count() }} item</span>
+        </div>
+
+        @if($store->products->isEmpty())
+            <div style="padding: 3rem 1.5rem; text-align: center; font-size: 0.8125rem; color: #71717a;">
+                Belum ada produk di toko ini. Klik <strong>+ Tambah Produk</strong> untuk mulai berjualan.
+            </div>
+        @else
+            <div>
+                @foreach($store->products as $product)
+                    <div style="padding: 1.25rem 1.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; {{ ! $loop->last ? 'border-bottom: 1px solid #f4f4f5;' : '' }}">
+                        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+                            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background-color: #f4f4f5; border: 1px solid #e4e4e7; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                @if($product->image)
+                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                @else
+                                    <span style="font-weight: 800; color: #a1a1aa; font-size: 1rem;">{{ strtoupper(substr($product->name, 0, 1)) }}</span>
+                                @endif
+                            </div>
+
+                            <div style="min-width: 0;">
+                                <span style="display: inline-block; padding: 0.15rem 0.6rem; border-radius: 9999px; background-color: #f4f4f5; color: #52525b; font-size: 0.68rem; font-weight: 600; margin-bottom: 0.25rem;">
+                                    {{ $product->category->name ?? 'Umum' }}
+                                </span>
+                                <h3 style="font-size: 0.9375rem; font-weight: 800; color: #18181b; margin: 0;">
+                                    {{ $product->name }}
+                                </h3>
+                                <p style="font-size: 0.75rem; color: #71717a; margin: 0.25rem 0 0;">
+                                    Harga: <strong style="color: #18181b;">Rp {{ number_format($product->price, 0, ',', '.') }}</strong>
+                                    &bull; Stok: <strong style="color: #18181b;">{{ $product->stock }}</strong>
+                                    &bull; Berat: {{ $product->weight }} gr
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <a href="{{ route('seller.products.edit', $product) }}"
+                               style="padding: 0.45rem 1rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #3f3f46; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
+                               class="hover:border-zinc-900 transition">
+                                Edit
+                            </a>
+
+                            <form action="{{ route('seller.products.destroy', $product) }}" method="POST"
+                                  onsubmit="return confirm('Hapus produk {{ $product->name }}?');" style="margin: 0;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        style="padding: 0.45rem 1rem; border-radius: 9999px; border: 1px solid #fecaca; background-color: #fef2f2; color: #dc2626; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    {{-- Bagian 2: Daftar Pesanan Masuk --}}
+    <div id="pesanan-masuk" style="scroll-margin-top: 6rem; margin-top: 2.25rem; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.03);">
+        <div style="padding: 1.5rem 1.75rem; border-bottom: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+            <div>
+                <h2 style="font-size: 1.05rem; font-weight: 800; color: #18181b; margin: 0;">Pesanan Masuk</h2>
+                <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
+                    Kelola pesanan pembeli dan masukkan nomor resi agar pembeli dapat mengonfirmasi barang diterima.
+                </p>
+            </div>
+            <span style="padding: 0.3rem 0.85rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; font-size: 0.75rem; font-weight: 700;">
+                {{ $store->orders->count() }} Pesanan
+            </span>
+        </div>
+
+        @if($store->orders->isEmpty())
+            <div style="padding: 3rem 1.5rem; text-align: center; font-size: 0.8125rem; color: #71717a;">
+                Belum ada pesanan masuk ke toko Anda.
+            </div>
+        @else
+            <div style="display: flex; flex-direction: column;">
+                @foreach($store->orders as $order)
+                    @php
+                        $orderStatusLabels = [
+                            'pending' => 'Menunggu Konfirmasi',
+                            'processing' => 'Perlu Dikirim',
+                            'shipped' => 'Dalam Pengiriman',
+                            'completed' => 'Selesai',
+                            'cancelled' => 'Dibatalkan',
+                        ];
+                    @endphp
+                    <div style="padding: 1.5rem 1.75rem; {{ ! $loop->last ? 'border-bottom: 1px solid #f4f4f5;' : '' }}">
+                        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                    <span style="font-size: 0.9rem; font-weight: 800; color: #18181b;">{{ $order->invoice_number }}</span>
+                                    <span style="color: #d4d4d8;">&bull;</span>
+                                    <span style="font-size: 0.75rem; font-weight: 600; color: #52525b;">Pembeli: {{ $order->user->name ?? '-' }}</span>
+                                    <span style="color: #d4d4d8;">&bull;</span>
+                                    <span style="font-size: 0.72rem; color: #a1a1aa;">{{ $order->created_at->format('d M Y, H:i') }}</span>
+                                </div>
+                                <p style="font-size: 0.75rem; color: #71717a; margin: 0.35rem 0 0;">
+                                    Kurir: <strong style="color: #3f3f46;">{{ $order->courier }} ({{ $order->shipping_service }})</strong>
+                                    &bull; {{ $order->shipping_address }}
+                                </p>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                @if($order->payment_status === 'paid')
+                                    <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; font-size: 0.7rem; font-weight: 700;">
+                                        Pembayaran Lunas
+                                    </span>
+                                @else
+                                    <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #fffbeb; color: #b45309; font-size: 0.7rem; font-weight: 700;">
+                                        Belum Dibayar
+                                    </span>
+                                @endif
+
+                                <span style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #f4f4f5; color: #18181b; font-size: 0.7rem; font-weight: 700;">
+                                    {{ $orderStatusLabels[$order->order_status] ?? ucfirst($order->order_status) }}
+                                </span>
+                            </div>
+                        </div>
+
+                        {{-- Item Produk dalam Pesanan --}}
+                        <div style="background-color: #fafafa; border: 1px solid #f4f4f5; border-radius: 1rem; padding: 0.85rem 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <div style="font-size: 0.75rem; color: #3f3f46;">
+                                @foreach($order->items as $item)
+                                    <span style="display: inline-block; margin-right: 0.85rem;">
+                                        <strong>{{ $item->product->name ?? 'Produk' }}</strong> (&times;{{ $item->quantity }})
+                                    </span>
+                                @endforeach
+                            </div>
+                            <span style="font-size: 0.875rem; font-weight: 800; color: #059669;">
+                                Total: Rp {{ number_format($order->grand_total, 0, ',', '.') }}
+                            </span>
+                        </div>
+
+                        {{-- Form Update Resi & Kirim Pesanan --}}
+                        @if($order->payment_status === 'paid' && in_array($order->order_status, ['processing', 'shipped']))
+                            <form action="{{ route('seller.orders.update-status', $order) }}" method="POST"
+                                  style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="order_status" value="shipped">
+                                <input type="text" name="tracking_number" value="{{ $order->tracking_number }}"
+                                       placeholder="{{ $order->courier === 'PICKUP' ? 'Catatan titik temu / kode ambil (opsional)' : 'Masukkan nomor resi pengiriman...' }}"
+                                       style="flex: 1; min-width: 14rem; padding: 0.65rem 0.95rem; border-radius: 0.85rem; border: 1px solid #d4d4d8; font-size: 0.78rem; color: #18181b;">
+                                <button type="submit"
+                                        style="padding: 0.68rem 1.3rem; border-radius: 9999px; border: none; font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+                                        class="bg-zinc-900 hover:bg-emerald-600 text-white transition">
+                                    {{ $order->order_status === 'shipped' ? 'Perbarui Resi' : 'Kirim Pesanan & Simpan Resi' }}
+                                </button>
+                            </form>
+                        @elseif($order->tracking_number)
+                            <p style="font-size: 0.75rem; color: #047857; font-weight: 600; margin: 0;">
+                                No. Resi / Catatan: {{ $order->tracking_number }}
+                            </p>
                         @endif
                     </div>
-
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700">
-                                {{ $product->category->name }}
-                            </span>
-                            @if(! $product->is_active)
-                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">
-                                    Nonaktif
-                                </span>
-                            @endif
-                        </div>
-                        <h3 class="font-bold text-zinc-900 text-base">{{ $product->name }}</h3>
-                        <p class="text-xs text-zinc-500 mt-0.5">
-                            Harga: <strong class="text-zinc-800">Rp {{ number_format($product->price, 0, ',', '.') }}</strong>
-                            &bull; Stok: {{ $product->stock }}
-                            &bull; Berat: {{ $product->weight }} gr
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-end sm:self-center">
-                    <a href="{{ route('seller.products.edit', $product) }}"
-                       class="px-4 py-2 rounded-full border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-semibold transition">
-                        Edit
-                    </a>
-
-                    <form action="{{ route('seller.products.destroy', $product) }}" method="POST"
-                          onsubmit="return confirm('Yakin ingin menghapus produk ini?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit"
-                                class="px-4 py-2 rounded-full border border-red-200 bg-red-50/60 hover:bg-red-600 hover:text-white text-red-600 text-xs font-semibold transition cursor-pointer">
-                            Hapus
-                        </button>
-                    </form>
-                </div>
+                @endforeach
             </div>
-        @empty
-            <div class="p-12 text-center">
-                <p class="text-sm text-zinc-500 mb-4">Toko kamu belum memiliki produk.</p>
-                <a href="{{ route('seller.products.create') }}"
-                   class="inline-block px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                    + Tambah Produk Pertama
-                </a>
-            </div>
-        @endforelse
+        @endif
     </div>
 </div>
 @endsection

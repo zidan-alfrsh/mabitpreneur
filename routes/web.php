@@ -6,8 +6,10 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use App\Http\Controllers\Seller\StoreController as SellerStoreController;
+use App\Http\Controllers\ReviewController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -20,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $categories = Category::withCount('products')->get();
     $products = Product::with(['store', 'category'])
+        ->withCount('reviews')
+        ->withAvg('reviews', 'rating')
         ->where('is_active', true)
         ->whereHas('store', fn ($q) => $q->where('is_verified', true))
         ->latest()
@@ -50,8 +54,6 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/add/{product}', [CartController::class, 'store'])->name('store');
-        Route::get('/store/edit', [SellerStoreController::class, 'edit'])->name('store.edit');
-        Route::put('/store', [SellerStoreController::class, 'update'])->name('store.update');
         Route::patch('/{cart}', [CartController::class, 'update'])->name('update');
         Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
     });
@@ -64,19 +66,28 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/pay', [PaymentController::class, 'createSnapToken'])->name('orders.pay');
     Route::post('/orders/{order}/confirm-paid', [PaymentController::class, 'markAsPaid'])->name('orders.confirm-paid');
+    Route::patch('/orders/{order}/complete', [OrderController::class, 'complete'])->name('orders.complete');
+    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])->name('orders.reviews.store');
 });
 
 // Area Seller / Admin Toko Mahasiswa
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', function () {
-        $store = Store::with(['products.category', 'orders'])
+        $store = Store::with([
+            'products.category',
+            'orders' => fn ($q) => $q->with(['user', 'items.product'])->latest(),
+        ])
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
         return view('seller.dashboard', compact('store'));
     })->name('dashboard');
 
+    Route::get('/store/edit', [SellerStoreController::class, 'edit'])->name('store.edit');
+    Route::put('/store', [SellerStoreController::class, 'update'])->name('store.update');
+
     Route::resource('products', SellerProductController::class)->except(['index', 'show']);
+    Route::patch('/orders/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('orders.update-status');
 });
 
 // Area Super Admin Mabitpreneur
@@ -111,4 +122,5 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     })->name('stores.verify');
 });
 
+// Webhook Midtrans
 Route::post('/midtrans/notification', [PaymentController::class, 'notification'])->name('midtrans.notification');

@@ -13,12 +13,20 @@ class CatalogController extends Controller
         abort_if(! $product->is_active, 404);
         abort_if(! $product->store || ! $product->store->is_verified, 404);
 
-        $product->load(['category', 'store.user']);
+        $product->load([
+            'category',
+            'store.user',
+            'reviews' => fn ($q) => $q->with('user')->latest(),
+        ]);
+        $product->loadCount('reviews')->loadAvg('reviews', 'rating');
+
         $product->store->loadCount([
             'products' => fn ($q) => $q->where('is_active', true),
         ]);
 
         $otherProducts = Product::with(['category', 'store'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->where('store_id', $product->store_id)
             ->where('id', '!=', $product->id)
             ->where('is_active', true)
@@ -36,6 +44,8 @@ class CatalogController extends Controller
         $store->load('user');
 
         $products = Product::with(['category', 'store'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->where('store_id', $store->id)
             ->where('is_active', true)
             ->latest()
