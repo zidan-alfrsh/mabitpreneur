@@ -103,6 +103,13 @@
                                     style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background-color: #10b981;"></span>
                                 Pembayaran Lunas
                             </span>
+                        @elseif (in_array($order->payment_status, ['expired', 'failed', 'cancelled'], true) || $order->order_status === 'cancelled')
+                            <span
+                                style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.9rem; border-radius: 9999px; background-color: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 0.75rem; font-weight: 700;">
+                                <span
+                                    style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background-color: #ef4444;"></span>
+                                Dibatalkan / Tidak Dibayar
+                            </span>
                         @else
                             <span
                                 style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.9rem; border-radius: 9999px; background-color: #fffbeb; border: 1px solid #fde68a; color: #b45309; font-size: 0.75rem; font-weight: 700;">
@@ -233,8 +240,8 @@
                     </div>
                 </div>
 
-                {{-- 4. Tombol Pembayaran (Jika Belum Dibayar) --}}
-                @if ($order->payment_status === 'unpaid')
+                {{-- 4. Tombol Pembayaran (Jika Belum Dibayar & Belum Dibatalkan) --}}
+                @if ($order->payment_status === 'unpaid' && $order->order_status !== 'cancelled')
                     <div style="padding-top: 0.25rem;">
                         <button type="button" id="payButton"
                             style="width: 100%; padding: 1rem 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700;"
@@ -258,6 +265,20 @@
                             class="bg-zinc-900 hover:bg-emerald-600 text-white transition shadow-sm cursor-pointer">
                             <span>Konfirmasi Pesanan Diterima</span>
                             <span>&#10003;</span>
+                        </button>
+                    </form>
+                @endif
+
+                {{-- 6. Tombol Batalkan Pesanan (Jika Masih Pending & Belum Lunas) --}}
+                @if ($order->order_status === 'pending' && $order->payment_status !== 'paid')
+                    <form action="{{ route('orders.cancel', $order) }}" method="POST"
+                        onsubmit="return confirm('Yakin ingin membatalkan pesanan {{ $order->invoice_number }}? Stok produk akan dikembalikan.');"
+                        style="padding-top: 0.25rem;">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit"
+                            style="width: 100%; padding: 0.9rem 1.5rem; border-radius: 9999px; border: 1px solid #fecaca; background-color: #fef2f2; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease;">
+                            <span>Batalkan Pesanan</span>
                         </button>
                     </form>
                 @endif
@@ -353,7 +374,7 @@
         @endif
     </div>
 
-    @if ($order->payment_status === 'unpaid')
+    @if ($order->payment_status === 'unpaid' && $order->order_status !== 'cancelled')
         @php
             $midtransClientKey = config('services.midtrans.client_key');
             $midtransSnapJs = config('services.midtrans.is_production')
@@ -418,9 +439,30 @@
                     },
                 });
                 if (res.ok) {
-                    window.location.reload();
+                    const cleanUrl = window.location.origin + window.location.pathname;
+                    window.location.replace(cleanUrl);
                 }
             }
+
+            document.addEventListener('DOMContentLoaded', async () => {
+                const params = new URLSearchParams(window.location.search);
+                const txStatus = params.get('transaction_status');
+                const statusCode = params.get('status_code');
+                const returnedOrderId = params.get('order_id');
+
+                const isSuccessRedirect =
+                    (txStatus === 'settlement' || txStatus === 'capture') &&
+                    (!statusCode || statusCode === '200') &&
+                    (!returnedOrderId || returnedOrderId === '{{ $order->invoice_number }}');
+
+                if (isSuccessRedirect) {
+                    if (payButton) {
+                        payButton.disabled = true;
+                        payButton.textContent = 'Mengonfirmasi pembayaran...';
+                    }
+                    await finalizeOrderPayment();
+                }
+            });
 
             if (payButton) {
                 payButton.addEventListener('click', async () => {

@@ -62,6 +62,9 @@ class PaymentController extends Controller
                 'quantity' => 1,
                 'name' => 'Ongkos Kirim (' . $order->courier . ')',
             ])->values()->all(),
+            'callbacks' => [
+                'finish' => route('orders.index'),
+            ],
         ];
 
         $response = Http::withBasicAuth($serverKey, '')
@@ -141,4 +144,6 @@ class PaymentController extends Controller
 
         return response()->json(['message' => 'OK']);
     }
+
+    
 }

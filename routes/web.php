@@ -69,6 +69,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/orders/{order}/pay', [PaymentController::class, 'createSnapToken'])->name('orders.pay');
     Route::post('/orders/{order}/confirm-paid', [PaymentController::class, 'markAsPaid'])->name('orders.confirm-paid');
     Route::patch('/orders/{order}/complete', [OrderController::class, 'complete'])->name('orders.complete');
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])->name('orders.reviews.store');
 });
 
