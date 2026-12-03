@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Seller\ProductController as SellerProductController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -37,12 +38,14 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Area Seller / Admin Toko Mahasiswa
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', function () {
-        $store = Store::with(['products', 'orders'])
+        $store = Store::with(['products.category', 'orders'])
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
         return view('seller.dashboard', compact('store'));
     })->name('dashboard');
+
+    Route::resource('products', SellerProductController::class)->except(['index', 'show']);
 });
 
 // Area Super Admin Mabitpreneur

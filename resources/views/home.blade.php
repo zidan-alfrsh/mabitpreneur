@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'mabitpreneur — marketplace mahasiswa')
+@section('title', 'mabitpreneur - Beranda')
 
 @section('content')
 {{-- Hero Section --}}
@@ -33,7 +33,7 @@
 </div>
 
 {{-- Filter Kategori --}}
-<div id="katalog" class="flex items-center justify-between mb-6">
+<div id="katalog" style="scroll-margin-top: 6rem;" class="scroll-mt-24 flex items-center justify-between mb-6">
     <div class="flex flex-wrap gap-2">
         <span class="px-4 py-2 rounded-full bg-zinc-900 text-white text-xs font-semibold shadow-xs">
             Semua Produk ({{ $products->count() }})

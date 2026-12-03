@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'daftar — mabitpreneur')
+@section('title', 'Register — mabitpreneur')
 
 @section('content')
 <div class="max-w-lg mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-zinc-200/80">
