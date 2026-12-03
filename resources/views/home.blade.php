@@ -76,8 +76,8 @@
              data-category="{{ $product->category_id }}"
              data-search="{{ strtolower($product->name . ' ' . $product->store->name . ' ' . $product->category->name) }}">
             <div>
-                {{-- Thumbnail Produk --}}
-                <div class="relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
+                {{-- Thumbnail Produk (Klik ke Detail Produk) --}}
+                <a href="{{ route('products.show', $product) }}" class="block relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
                     @if($product->image)
                         <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     @else
@@ -95,18 +95,21 @@
                     <span class="absolute top-3.5 right-3.5 bg-zinc-900/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
                         Stok {{ $product->stock }}
                     </span>
-                </div>
+                </a>
 
                 {{-- Detail Produk --}}
                 <div class="p-6 pb-4">
-                    <div class="flex items-center gap-1.5 text-xs text-zinc-500 mb-2">
+                    {{-- Klik Nama Toko ke Profil Toko Publik --}}
+                    <a href="{{ route('stores.show', $product->store->slug) }}" class="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-emerald-700 mb-2 transition">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span class="font-medium text-zinc-700">{{ $product->store->name }}</span>
-                    </div>
+                        <span class="font-medium text-zinc-700 hover:text-emerald-700">{{ $product->store->name }}</span>
+                    </a>
 
-                    <h2 class="font-bold text-lg text-zinc-900 leading-snug mb-2 group-hover:text-emerald-700 transition">
-                        {{ $product->name }}
-                    </h2>
+                    <a href="{{ route('products.show', $product) }}" class="block">
+                        <h2 class="font-bold text-lg text-zinc-900 leading-snug mb-2 group-hover:text-emerald-700 transition">
+                            {{ $product->name }}
+                        </h2>
+                    </a>
 
                     <p class="text-sm text-zinc-500 line-clamp-2 leading-relaxed">
                         {{ $product->description }}

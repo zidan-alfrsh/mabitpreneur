@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
+use App\Http\Controllers\CatalogController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -43,6 +44,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
+        // Halaman Detail Produk & Profil Toko Publik
+        Route::get('/products/{product}', [CatalogController::class, 'showProduct'])->name('products.show');
+        Route::get('/stores/{store:slug}', [CatalogController::class, 'showStore'])->name('stores.show');
         Route::post('/add/{product}', [CartController::class, 'store'])->name('store');
         Route::patch('/{cart}', [CartController::class, 'update'])->name('update');
         Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
