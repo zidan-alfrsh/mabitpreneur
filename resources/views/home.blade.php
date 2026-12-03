@@ -77,7 +77,7 @@
              data-search="{{ strtolower($product->name . ' ' . $product->store->name . ' ' . $product->category->name) }}">
             <div>
                 {{-- Thumbnail Produk (Klik ke Detail Produk) --}}
-                <a href="{{ route('products.show', $product) }}" class="block relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
+                <a href="{{ route('products.show', $product) }}" class="relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
                     @if($product->image)
                         <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     @else
