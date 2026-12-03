@@ -3,6 +3,45 @@
 @section('title', 'Dashboard Toko — mabitpreneur')
 
 @section('content')
+    @php
+        $sellerOrdersCollection = collect($store->orders);
+
+        $sellerOrderFilterTabs = [
+            'all' => [
+                'label' => 'Semua Pesanan',
+                'filter' => fn ($o) => true,
+            ],
+            'pending' => [
+                'label' => 'Menunggu Konfirmasi',
+                'filter' => fn ($o) => $o->order_status === 'pending',
+            ],
+            'processing' => [
+                'label' => 'Perlu Dikirim',
+                'filter' => fn ($o) => $o->order_status === 'processing',
+            ],
+            'shipped' => [
+                'label' => 'Pesanan Keluar / Dikirim',
+                'filter' => fn ($o) => $o->order_status === 'shipped',
+            ],
+            'completed' => [
+                'label' => 'Pesanan Diterima',
+                'filter' => fn ($o) => $o->order_status === 'completed',
+            ],
+            'cancelled' => [
+                'label' => 'Dibatalkan',
+                'filter' => fn ($o) => in_array($o->order_status, ['cancelled', 'canceled', 'expired', 'failed'], true),
+            ],
+        ];
+
+        $orderStatusLabels = [
+            'pending' => 'Menunggu Konfirmasi',
+            'processing' => 'Perlu Dikirim',
+            'shipped' => 'Pesanan Keluar / Dikirim',
+            'completed' => 'Pesanan Diterima',
+            'cancelled' => 'Dibatalkan',
+        ];
+    @endphp
+
     <style>
         .seller-stats-grid {
             display: grid;
@@ -75,6 +114,58 @@
 
         .seller-tab-btn:not(.is-active):hover {
             color: #18181b;
+        }
+
+        .seller-order-subtabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            padding: 0.45rem;
+            background-color: #fafafa;
+            border: 1px solid #e4e4e7;
+            border-radius: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .seller-order-subtab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.48rem 0.85rem;
+            border-radius: 9999px;
+            border: none;
+            background: transparent;
+            color: #52525b;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .seller-order-subtab-btn:hover {
+            background-color: #f4f4f5;
+            color: #18181b;
+        }
+
+        .seller-order-subtab-btn.is-active {
+            background-color: #18181b;
+            color: #ffffff;
+            box-shadow: 0 3px 8px -3px rgba(24, 24, 27, 0.35);
+        }
+
+        .seller-order-subtab-count {
+            padding: 0.08rem 0.45rem;
+            border-radius: 9999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background-color: #e4e4e7;
+            color: #27272a;
+        }
+
+        .seller-order-subtab-btn.is-active .seller-order-subtab-count {
+            background-color: #10b981;
+            color: #ffffff;
         }
     </style>
 
@@ -164,7 +255,7 @@
             </button>
         </div>
 
-        {{-- Bar Navigasi Tab --}}
+        {{-- Bar Navigasi Tab Utama --}}
         <div class="seller-tabs-bar" id="sellerTabsBar" role="tablist">
             <button type="button" id="tabBtnProducts" role="tab" aria-selected="true"
                 onclick="switchSellerTab('products')" class="seller-tab-btn is-active">
@@ -269,7 +360,7 @@
                 <div>
                     <h2 style="font-size: 1.05rem; font-weight: 800; color: #18181b; margin: 0;">Pesanan Masuk</h2>
                     <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
-                        Kelola pesanan pembeli dan masukkan nomor resi agar pembeli dapat mengonfirmasi barang diterima.
+                        Kelola pesanan pembeli berdasarkan status konfirmasi, pengiriman, penerimaan, maupun pembatalan.
                     </p>
                 </div>
                 <span
@@ -283,18 +374,40 @@
                     Belum ada pesanan masuk ke toko Anda.
                 </div>
             @else
-                <div style="display: flex; flex-direction: column;">
+                <div style="padding: 1.25rem 1.75rem 0;">
+                    {{-- Sub-Tab Filter Status Pesanan Toko --}}
+                    <div class="seller-order-subtabs" role="tablist" aria-label="Filter Status Pesanan Toko">
+                        @foreach ($sellerOrderFilterTabs as $subKey => $subInfo)
+                            @php
+                                $subCount = $subKey === 'all'
+                                    ? $sellerOrdersCollection->count()
+                                    : $sellerOrdersCollection->filter($subInfo['filter'])->count();
+                            @endphp
+                            <button type="button"
+                                    role="tab"
+                                    data-seller-order-filter="{{ $subKey }}"
+                                    aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                    class="seller-order-subtab-btn {{ $loop->first ? 'is-active' : '' }}">
+                                <span>{{ $subInfo['label'] }}</span>
+                                <span class="seller-order-subtab-count">{{ $subCount }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div id="sellerOrdersList" style="display: flex; flex-direction: column;">
                     @foreach ($store->orders as $order)
                         @php
-                            $orderStatusLabels = [
-                                'pending' => 'Menunggu Konfirmasi',
-                                'processing' => 'Perlu Dikirim',
-                                'shipped' => 'Dalam Pengiriman',
-                                'completed' => 'Selesai',
-                                'cancelled' => 'Dibatalkan',
-                            ];
+                            $mappedSellerTab = match (true) {
+                                $order->order_status === 'pending' => 'pending',
+                                $order->order_status === 'processing' => 'processing',
+                                $order->order_status === 'shipped' => 'shipped',
+                                $order->order_status === 'completed' => 'completed',
+                                in_array($order->order_status, ['cancelled', 'canceled', 'expired', 'failed'], true) => 'cancelled',
+                                default => 'pending',
+                            };
                         @endphp
-                        <div
+                        <div data-seller-order-card="{{ $mappedSellerTab }}"
                             style="padding: 1.5rem 1.75rem; {{ !$loop->last ? 'border-bottom: 1px solid #f4f4f5;' : '' }}">
                             <div
                                 style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;">
@@ -322,6 +435,11 @@
                                         <span
                                             style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; font-size: 0.7rem; font-weight: 700;">
                                             Pembayaran Lunas
+                                        </span>
+                                    @elseif ($order->order_status === 'cancelled')
+                                        <span
+                                            style="padding: 0.3rem 0.75rem; border-radius: 9999px; background-color: #fef2f2; color: #dc2626; font-size: 0.7rem; font-weight: 700;">
+                                            Dibatalkan
                                         </span>
                                     @else
                                         <span
@@ -411,6 +529,17 @@
                         </div>
                     @endforeach
                 </div>
+
+                {{-- Empty State Sub-Tab Pesanan Toko --}}
+                <div id="sellerEmptyOrderFilter"
+                    style="display: none; padding: 2.5rem 1.5rem; text-align: center;">
+                    <p style="font-size: 0.875rem; font-weight: 700; color: #18181b; margin: 0 0 0.3rem;">
+                        Tidak ada pesanan pada status ini
+                    </p>
+                    <p style="font-size: 0.75rem; color: #71717a; margin: 0;">
+                        Pilih tab status lainnya untuk melihat pesanan toko.
+                    </p>
+                </div>
             @endif
         </div>
     </div>
@@ -440,6 +569,36 @@
             if (window.location.hash === '#orders' || window.location.hash === '#pesanan-masuk') {
                 switchSellerTab('orders');
             }
+
+            const subTabs = document.querySelectorAll('.seller-order-subtab-btn');
+            const orderCards = document.querySelectorAll('[data-seller-order-card]');
+            const emptyFilter = document.getElementById('sellerEmptyOrderFilter');
+
+            if (!subTabs.length || !orderCards.length) return;
+
+            subTabs.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const targetFilter = btn.dataset.sellerOrderFilter;
+
+                    subTabs.forEach((b) => {
+                        b.classList.remove('is-active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    btn.classList.add('is-active');
+                    btn.setAttribute('aria-selected', 'true');
+
+                    let visible = 0;
+                    orderCards.forEach((card) => {
+                        const match = targetFilter === 'all' || card.dataset.sellerOrderCard === targetFilter;
+                        card.style.display = match ? 'block' : 'none';
+                        if (match) visible++;
+                    });
+
+                    if (emptyFilter) {
+                        emptyFilter.style.display = visible === 0 ? 'block' : 'none';
+                    }
+                });
+            });
         });
     </script>
 @endsection

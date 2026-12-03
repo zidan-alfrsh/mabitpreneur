@@ -41,9 +41,10 @@
             {{-- Logo Brand --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0">
                 <img src="{{ asset('images/logo.svg') }}" alt="logo mabitpreneur" class="h-8 w-auto object-contain">
-                <span
-                    class="font-extrabold text-xl tracking-tight lowercase text-zinc-900 group-hover:text-emerald-600 transition">
-                    mabitpreneur
+                <span style="display: inline-flex; align-items: baseline; font-size: 1.25rem; line-height: 1;">
+                    <span style="font-weight: 800; letter-spacing: -0.03em; color: #18181b;">mabit</span>
+                    <span
+                        style="font-style: italic; font-weight: 800; letter-spacing: 0.005em; color: #047857;">preneur</span>
                 </span>
             </a>
 
@@ -200,8 +201,10 @@
                         style="display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none;">
                         <img src="{{ asset('images/logo.svg') }}" alt="logo mabitpreneur"
                             style="height: 1.95rem; width: auto; object-fit: contain;">
-                        <span class="font-extrabold text-xl tracking-tight lowercase text-zinc-900">
-                            mabitpreneur
+                        <span style="display: inline-flex; align-items: baseline; font-size: 1.25rem; line-height: 1;">
+                            <span style="font-weight: 800; letter-spacing: -0.03em; color: #18181b;">mabit</span>
+                            <span
+                                style="font-style: italic; font-weight: 800; letter-spacing: 0.005em; color: #047857;">preneur</span>
                         </span>
                     </a>
                     <p
