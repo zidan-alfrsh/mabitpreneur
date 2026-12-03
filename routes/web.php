@@ -7,9 +7,13 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
 
 // Halaman Depan / Storefront (Bisa diakses tanpa login)
 Route::get('/', function () {
@@ -37,11 +41,22 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 // Area Customer / Pembeli
-Route::middleware(['auth', 'role:customer'])->prefix('cart')->name('cart.')->group(function () {
-    Route::get('/', [CartController::class, 'index'])->name('index');
-    Route::post('/add/{product}', [CartController::class, 'store'])->name('store');
-    Route::patch('/{cart}', [CartController::class, 'update'])->name('update');
-    Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::prefix('cart')->name('cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/add/{product}', [CartController::class, 'store'])->name('store');
+        Route::patch('/{cart}', [CartController::class, 'update'])->name('update');
+        Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
+        Route::post('/orders/{order}/pay', [PaymentController::class, 'createSnapToken'])->name('orders.pay');
+        Route::post('/orders/{order}/confirm-paid', [PaymentController::class, 'markAsPaid'])->name('orders.confirm-paid');
+    });
+
+    Route::get('/checkout/{store}', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout/shipping-cost', [CheckoutController::class, 'shippingCost'])->name('checkout.shipping-cost');
+    Route::post('/checkout/{store}', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 });
 
 // Area Seller / Admin Toko Mahasiswa
@@ -77,3 +92,5 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
         return back()->with('success', 'Status verifikasi toko berhasil diperbarui.');
     })->name('stores.verify');
 });
+
+Route::post('/midtrans/notification', [PaymentController::class, 'notification'])->name('midtrans.notification');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,14 +24,22 @@ class CartController extends Controller
         return view('cart.index', compact('carts', 'groupedCarts'));
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         if (! $product->is_active || ! $product->store->is_verified) {
-            return back()->with('error', 'Produk ini sedang tidak tersedia.');
+            $message = 'Produk ini sedang tidak tersedia.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         if ($product->stock < 1) {
-            return back()->with('error', 'Stok produk sudah habis.');
+            $message = 'Stok produk sudah habis.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         $quantity = max(1, (int) $request->input('quantity', 1));
@@ -42,7 +51,11 @@ class CartController extends Controller
         $newQuantity = ($cartItem ? $cartItem->quantity : 0) + $quantity;
 
         if ($newQuantity > $product->stock) {
-            return back()->with('error', "Stok tidak mencukupi. Maksimal pembelian {$product->stock} item.");
+            $message = "Stok tidak mencukupi. Maksimal pembelian {$product->stock} item.";
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         if ($cartItem) {
@@ -55,7 +68,17 @@ class CartController extends Controller
             ]);
         }
 
-        return back()->with('success', "{$product->name} ditambahkan ke keranjang.");
+        $cartCount = Cart::where('user_id', Auth::id())->sum('quantity');
+        $successMessage = "{$product->name} ditambahkan ke keranjang.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $successMessage,
+                'cart_count' => $cartCount,
+            ]);
+        }
+
+        return back()->with('success', $successMessage);
     }
 
     public function update(Request $request, Cart $cart): RedirectResponse

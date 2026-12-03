@@ -67,11 +67,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                             </svg>
                             <span>Keranjang</span>
-                            @if($cartCount > 0)
-                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-600 text-white">
-                                    {{ $cartCount }}
-                                </span>
-                            @endif
+                            <span id="cartCountBadge"
+                                  class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-600 text-white {{ $cartCount > 0 ? '' : 'hidden' }}">
+                                {{ $cartCount }}
+                            </span>
+                        </a>
+
+                        {{-- Tambahkan menu Pesanan di sini --}}
+                        <a href="{{ route('orders.index') }}"
+                           class="px-3.5 py-2 rounded-full transition {{ request()->routeIs('orders.*') ? 'bg-zinc-100 text-zinc-900 font-semibold' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70' }}">
+                            Pesanan
                         </a>
 
                         <span class="px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold hidden sm:inline-flex items-center gap-1.5">
@@ -132,5 +137,108 @@
         </div>
     </footer>
 
+    {{-- Notifikasi Toast Modern (Pojok Kanan Bawah) --}}
+    <div id="toastNotification"
+         style="position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; transform: translateY(1.25rem) scale(0.96); opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; max-width: 23rem; width: calc(100% - 3rem);">
+        <div style="background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #e4e4e7; border-radius: 1.25rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04); overflow: hidden;">
+            <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.95rem 1rem;">
+                {{-- Ikon Status --}}
+                <div id="toastIconWrap"
+                     style="width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; background-color: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg id="toastIconSuccess" style="width: 1.15rem; height: 1.15rem;" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                    <svg id="toastIconError" style="width: 1.15rem; height: 1.15rem; display: none;" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                    </svg>
+                </div>
+
+                {{-- Teks & Pintasan --}}
+                <div style="flex: 1; min-width: 0;">
+                    <p id="toastTitle" style="font-size: 0.8125rem; font-weight: 700; color: #18181b; margin: 0; line-height: 1.3;">
+                        Masuk ke Keranjang
+                    </p>
+                    <p id="toastMessage" style="font-size: 0.75rem; color: #52525b; margin: 0.2rem 0 0; line-height: 1.4;">
+                        Produk berhasil ditambahkan.
+                    </p>
+                    <a id="toastCartLink" href="{{ route('cart.index') }}"
+                       style="display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 700; color: #059669; text-decoration: none;">
+                        <span>Lihat Keranjang</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+
+                {{-- Tombol Tutup --}}
+                <button type="button" onclick="window.hideToast()" aria-label="Tutup notifikasi"
+                        style="background: transparent; border: none; color: #a1a1aa; cursor: pointer; padding: 0.2rem; border-radius: 0.5rem; line-height: 1; flex-shrink: 0;">
+                    <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Progress Bar Durasi --}}
+            <div style="height: 3px; width: 100%; background-color: #f4f4f5;">
+                <div id="toastProgress" style="height: 100%; width: 100%; background-color: #10b981; transform-origin: left;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let toastTimer;
+
+        window.hideToast = function () {
+            const toast = document.getElementById('toastNotification');
+            if (!toast) return;
+            toast.style.transform = 'translateY(1.25rem) scale(0.96)';
+            toast.style.opacity = '0';
+            toast.style.pointerEvents = 'none';
+        };
+
+        window.showToast = function (message, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const iconWrap = document.getElementById('toastIconWrap');
+            const iconSuccess = document.getElementById('toastIconSuccess');
+            const iconError = document.getElementById('toastIconError');
+            const title = document.getElementById('toastTitle');
+            const text = document.getElementById('toastMessage');
+            const cartLink = document.getElementById('toastCartLink');
+            const progress = document.getElementById('toastProgress');
+
+            title.textContent = isError ? 'Tidak Dapat Menambahkan' : 'Masuk ke Keranjang';
+            text.textContent = message;
+
+            if (isError) {
+                iconWrap.style.backgroundColor = '#fef2f2';
+                iconWrap.style.color = '#dc2626';
+                iconSuccess.style.display = 'none';
+                iconError.style.display = 'block';
+                cartLink.style.display = 'none';
+                progress.style.backgroundColor = '#ef4444';
+            } else {
+                iconWrap.style.backgroundColor = '#ecfdf5';
+                iconWrap.style.color = '#059669';
+                iconSuccess.style.display = 'block';
+                iconError.style.display = 'none';
+                cartLink.style.display = 'inline-flex';
+                progress.style.backgroundColor = '#10b981';
+            }
+
+            progress.style.transition = 'none';
+            progress.style.transform = 'scaleX(1)';
+            void progress.offsetWidth;
+            progress.style.transition = 'transform 3.2s linear';
+            progress.style.transform = 'scaleX(0)';
+
+            toast.style.transform = 'translateY(0) scale(1)';
+            toast.style.opacity = '1';
+            toast.style.pointerEvents = 'auto';
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                window.hideToast();
+            }, 3200);
+        };
+    </script>
 </body>
 </html>

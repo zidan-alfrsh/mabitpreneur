@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'mabitpreneur - Beranda')
+@section('title', 'mabitpreneur — Marketplace Mahasiswa')
 
 @section('content')
 {{-- Hero Section --}}
-<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950 text-white p-8 sm:p-12 mb-10 shadow-lg">
+<div class="relative overflow-hidden rounded-3xl bg-linear-to-br from-zinc-900 via-zinc-900 to-emerald-950 text-white p-8 sm:p-12 mb-10 shadow-lg">
     <div class="absolute -top-24 -right-24 w-80 h-80 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 left-1/3 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -52,7 +52,7 @@
         <div class="group bg-white rounded-3xl border border-zinc-200/80 overflow-hidden flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/50 transition-all duration-300">
             <div>
                 {{-- Thumbnail Produk --}}
-                <div class="relative aspect-[16/10] bg-gradient-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
+                <div class="relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
                     @if($product->image)
                         <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     @else
@@ -99,7 +99,7 @@
                 @auth
                     @if(auth()->user()->isCustomer())
                         @if($product->stock > 0)
-                            <form action="{{ route('cart.store', $product) }}" method="POST">
+                            <form action="{{ route('cart.store', $product) }}" method="POST" class="add-to-cart-form">
                                 @csrf
                                 <button type="submit" class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95">
                                     + Keranjang
@@ -116,10 +116,6 @@
                         Beli Sekarang
                     </a>
                 @endauth
-                    <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-semibold transition">
-                        Beli Sekarang
-                    </a>
-                @endauth
             </div>
         </div>
     @empty
@@ -128,4 +124,48 @@
         </div>
     @endforelse
 </div>
+
+<script>
+    document.querySelectorAll('.add-to-cart-form').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const button = form.querySelector('button[type="submit"]');
+            const originalText = button.textContent.trim();
+            button.disabled = true;
+            button.textContent = 'Menambahkan...';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
+                        'Accept': 'application/json',
+                    },
+                    body: new FormData(form),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    window.showToast(data.message || 'Gagal menambahkan produk.', true);
+                    return;
+                }
+
+                const badge = document.getElementById('cartCountBadge');
+                if (badge && data.cart_count !== undefined) {
+                    badge.textContent = data.cart_count;
+                    badge.classList.remove('hidden');
+                }
+
+                window.showToast(data.message);
+            } catch (error) {
+                window.showToast('Terjadi kesalahan koneksi. Silakan coba lagi.', true);
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    });
+</script>
 @endsection

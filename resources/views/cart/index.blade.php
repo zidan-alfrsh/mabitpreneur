@@ -69,8 +69,8 @@
                                     </button>
                                 </form>
 
-                                <span class="font-extrabold text-zinc-900 text-sm min-w-[100px] text-right">
-                                    Rp {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }}
+                                <span class="font-extrabold text-zinc-900 text-sm min-w-25 text-right"> 
+                                    Rp {{ number_format($item->product->price * $item->quantity, 0, ',', '.') }} 
                                 </span>
 
                                 {{-- Hapus Item --}}
@@ -96,10 +96,10 @@
                         <span class="text-lg font-extrabold text-emerald-700">Rp {{ number_format($storeSubtotal, 0, ',', '.') }}</span>
                     </div>
 
-                    <button type="button"
-                            class="px-6 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs cursor-pointer">
-                        Checkout Toko Ini &rarr;
-                    </button>
+                    <a href="{{ route('checkout.show', $store) }}"
+   class="inline-block text-center px-6 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs">
+    Checkout Toko Ini &rarr;
+</a>
                 </div>
             </div>
         @endforeach

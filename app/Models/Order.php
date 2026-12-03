@@ -9,10 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'store_id', 'invoice_number', 'total_price',
-        'shipping_cost', 'grand_total', 'courier', 'shipping_service',
-        'tracking_number', 'shipping_address', 'payment_status',
-        'order_status', 'snap_token',
+        'user_id',
+        'store_id',
+        'invoice_number',
+        'total_price',
+        'shipping_cost',
+        'grand_total',
+        'courier',
+        'shipping_service',
+        'tracking_number',
+        'shipping_address',
+        'payment_status',
+        'order_status',
+        'snap_token',
     ];
 
     protected function casts(): array
