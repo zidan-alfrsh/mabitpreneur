@@ -1,7 +1,67 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Store;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+// Halaman Depan / Storefront (Bisa diakses tanpa login)
 Route::get('/', function () {
-    return view('welcome');
+    $categories = Category::withCount('products')->get();
+    $products = Product::with(['store', 'category'])
+        ->where('is_active', true)
+        ->whereHas('store', fn ($q) => $q->where('is_verified', true))
+        ->latest()
+        ->get();
+
+    return view('home', compact('categories', 'products'));
+})->name('home');
+
+// Autentikasi (Guest)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Area Seller / Admin Toko Mahasiswa
+Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
+    Route::get('/dashboard', function () {
+        $store = Store::with(['products', 'orders'])
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        return view('seller.dashboard', compact('store'));
+    })->name('dashboard');
+});
+
+// Area Super Admin Mabitpreneur
+Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', function () {
+        $stats = [
+            'users' => User::count(),
+            'stores' => Store::count(),
+            'products' => Product::count(),
+            'orders' => Order::count(),
+        ];
+        $stores = Store::with('user')->latest()->get();
+
+        return view('admin.dashboard', compact('stats', 'stores'));
+    })->name('dashboard');
+
+    Route::patch('/stores/{store}/verify', function (Store $store) {
+        $store->update(['is_verified' => ! $store->is_verified]);
+
+        return back()->with('success', 'Status verifikasi toko berhasil diperbarui.');
+    })->name('stores.verify');
 });
