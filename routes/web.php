@@ -2,11 +2,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
-use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Seller\StoreController as SellerStoreController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -27,6 +28,10 @@ Route::get('/', function () {
     return view('home', compact('categories', 'products'));
 })->name('home');
 
+// Halaman Detail Produk & Profil Toko Publik
+Route::get('/products/{product}', [CatalogController::class, 'showProduct'])->name('products.show');
+Route::get('/stores/{store:slug}', [CatalogController::class, 'showStore'])->name('stores.show');
+
 // Autentikasi (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -44,10 +49,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
-        // Halaman Detail Produk & Profil Toko Publik
-        Route::get('/products/{product}', [CatalogController::class, 'showProduct'])->name('products.show');
-        Route::get('/stores/{store:slug}', [CatalogController::class, 'showStore'])->name('stores.show');
         Route::post('/add/{product}', [CartController::class, 'store'])->name('store');
+        Route::get('/store/edit', [SellerStoreController::class, 'edit'])->name('store.edit');
+        Route::put('/store', [SellerStoreController::class, 'update'])->name('store.update');
         Route::patch('/{cart}', [CartController::class, 'update'])->name('update');
         Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
     });
@@ -101,7 +105,7 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     })->name('dashboard');
 
     Route::patch('/stores/{store}/verify', function (Store $store) {
-        $store->update(['is_verified' => !$store->is_verified]);
+        $store->update(['is_verified' => ! $store->is_verified]);
 
         return back()->with('success', 'Status verifikasi toko berhasil diperbarui.');
     })->name('stores.verify');

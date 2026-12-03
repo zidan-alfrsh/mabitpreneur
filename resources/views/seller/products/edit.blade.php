@@ -1,104 +1,221 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Produk — mabitpreneur')
+@section('title', 'Pengaturan Profil Toko — mabitpreneur')
 
 @section('content')
-<div class="max-w-2xl mx-auto">
-    <a href="{{ route('seller.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 mb-4 transition">
-        &larr; Kembali ke Dashboard Toko
-    </a>
+<style>
+    .store-edit-wrap {
+        max-width: 56rem;
+        margin: 0 auto;
+    }
+    .store-form-input {
+        width: 100%;
+        padding: 0.72rem 0.95rem;
+        border-radius: 0.85rem;
+        border: 1px solid #d4d4d8;
+        font-size: 0.875rem;
+        color: #18181b;
+        background-color: #ffffff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .store-form-input:focus {
+        outline: none;
+        border-color: #059669;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .logo-preview-box {
+        width: 5.5rem;
+        height: 5.5rem;
+        min-width: 5.5rem;
+        border-radius: 1.35rem;
+        background: linear-gradient(135deg, #18181b, #064e3b);
+        color: #ffffff;
+        font-size: 1.85rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 2px solid #e4e4e7;
+    }
+    .logo-preview-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+</style>
 
-    <div class="bg-white p-8 sm:p-10 rounded-3xl border border-zinc-200/80 shadow-xs">
-        <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900 mb-1">Edit Produk</h1>
-        <p class="text-sm text-zinc-500 mb-7">Perbarui informasi atau foto untuk <strong>{{ $product->name }}</strong>.</p>
+<div class="store-edit-wrap">
+    {{-- Header & Navigasi --}}
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem;">
+        <div>
+            <a href="{{ route('seller.dashboard') }}"
+               style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: #52525b; text-decoration: none; margin-bottom: 0.55rem;">
+                <span>&larr;</span>
+                <span>Kembali ke Dashboard Toko</span>
+            </a>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900" style="margin: 0;">
+                Pengaturan Profil Toko
+            </h1>
+            <p style="font-size: 0.8125rem; color: #71717a; margin: 0.3rem 0 0;">
+                Atur identitas toko, logo, dan kota asal pengiriman untuk perhitungan ongkos kirim.
+            </p>
+        </div>
 
-        @if($errors->any())
-            <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        @if($store->is_verified)
+            <a href="{{ route('stores.show', $store->slug) }}"
+               target="_blank"
+               style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.05rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #18181b; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
+               class="hover:border-emerald-500 hover:text-emerald-700 transition">
+                <span>Lihat Halaman Toko Publik</span>
+                <span>&nearr;</span>
+            </a>
         @endif
+    </div>
 
-        <form action="{{ route('seller.products.update', $product) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
-            @csrf
-            @method('PUT')
+    {{-- Validasi Error --}}
+    @if($errors->any())
+        <div style="margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 1rem; background-color: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.8125rem;">
+            <strong style="display: block; margin-bottom: 0.3rem;">Periksa kembali isian berikut:</strong>
+            <ul style="margin: 0; padding-left: 1.2rem;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Nama Produk</label>
-                <input type="text" name="name" value="{{ old('name', $product->name) }}" required
-                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
+    <form action="{{ route('seller.store.update') }}" method="POST" enctype="multipart/form-data"
+          style="display: flex; flex-direction: column; gap: 1.5rem;">
+        @csrf
+        @method('PUT')
+
+        {{-- Kartu 1: Logo & Identitas Toko --}}
+        <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-xs" style="padding: 1.75rem;">
+            <div style="padding-bottom: 1rem; margin-bottom: 1.35rem; border-bottom: 1px solid #f4f4f5;">
+                <h2 style="font-size: 1rem; font-weight: 800; color: #18181b; margin: 0;">Identitas &amp; Logo Toko</h2>
+                <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
+                    Logo akan tampil di kartu produk, halaman detail produk, dan profil publik toko.
+                </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {{-- Upload & Live Preview Logo --}}
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.1rem; border-radius: 1.25rem; background-color: #fafafa; border: 1px solid #e4e4e7; margin-bottom: 1.35rem;">
+                <div class="logo-preview-box" id="logoPreviewContainer">
+                    @if($store->logo)
+                        <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" id="logoPreviewImg">
+                    @else
+                        <span id="logoInitialFallback">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
+                    @endif
+                </div>
+
+                <div style="flex: 1; min-width: 14rem;">
+                    <label for="logoInput" style="display: block; font-size: 0.78rem; font-weight: 700; color: #18181b; margin-bottom: 0.4rem;">
+                        Unggah Logo Toko
+                    </label>
+                    <input type="file" name="logo" id="logoInput" accept="image/png,image/jpeg,image/webp"
+                           style="font-size: 0.78rem; color: #52525b;">
+                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.35rem 0 0;">
+                        Format JPG, PNG, atau WEBP (rasio 1:1 disarankan, maksimal 2 MB).
+                    </p>
+
+                    @if($store->logo)
+                        <label style="display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.72rem; font-weight: 600; color: #dc2626; cursor: pointer;">
+                            <input type="checkbox" name="remove_logo" value="1" style="accent-color: #dc2626;">
+                            <span>Hapus logo saat ini (gunakan inisial huruf)</span>
+                        </label>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Nama & Deskripsi Toko --}}
+            <div style="display: flex; flex-direction: column; gap: 1.15rem;">
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Kategori</label>
-                    <select name="category_id" required class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ old('category_id', $product->category_id) == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
+                    <label for="storeNameInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Nama Toko</label>
+                    <input type="text" name="name" id="storeNameInput" value="{{ old('name', $store->name) }}" required class="store-form-input">
+                </div>
+
+                <div>
+                    <label for="storeDescInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Deskripsi Singkat Toko</label>
+                    <textarea name="description" id="storeDescInput" rows="3"
+                              placeholder="Ceritakan produk unggulan, jam operasional, atau layanan pesan antar di sekitar kampus..."
+                              class="store-form-input" style="resize: vertical;">{{ old('description', $store->description) }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        {{-- Kartu 2: Lokasi & Kota Asal Pengiriman --}}
+        <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-xs" style="padding: 1.75rem;">
+            <div style="padding-bottom: 1rem; margin-bottom: 1.35rem; border-bottom: 1px solid #f4f4f5;">
+                <h2 style="font-size: 1rem; font-weight: 800; color: #18181b; margin: 0;">Lokasi &amp; Asal Pengiriman</h2>
+                <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
+                    Digunakan sebagai titik asal kalkulasi tarif ongkos kirim dan informasi titik temu pembeli.
+                </p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+                <div>
+                    <label for="storeCitySelect" class="block text-xs font-semibold text-zinc-700 mb-1.5">Kota / Kabupaten Asal Pengiriman</label>
+                    <select name="city_id" id="storeCitySelect" required class="store-form-input">
+                        @foreach($cities as $city)
+                            <option value="{{ $city['id'] }}" {{ (int) old('city_id', $store->city_id ?? 79) === (int) $city['id'] ? 'selected' : '' }}>
+                                {{ $city['name'] }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Harga (Rp)</label>
-                    <input type="number" name="price" value="{{ old('price', (int) $product->price) }}" required min="100" step="100"
-                        class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
+                    <label for="storeAddressInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Alamat Lengkap Toko / Titik Pickup</label>
+                    <textarea name="address" id="storeAddressInput" rows="3" required
+                              placeholder="Contoh: Kampus Universitas Djuanda / Asrama Bina Tauhid, Jl. Tol Ciawi No. 1, Bogor"
+                              class="store-form-input" style="resize: vertical;">{{ old('address', $store->address) }}</textarea>
                 </div>
             </div>
+        </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Stok Tersedia</label>
-                    <input type="number" name="stock" value="{{ old('stock', $product->stock) }}" required min="0"
-                        class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Berat Produk (gram)</label>
-                    <input type="number" name="weight" value="{{ old('weight', $product->weight) }}" required min="1"
-                        class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Deskripsi Produk</label>
-                <textarea name="description" rows="4" required
-                    class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">{{ old('description', $product->description) }}</textarea>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Ganti Foto Produk (Opsional)</label>
-                @if($product->image)
-                    <div class="mb-3 flex items-center gap-3">
-                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-16 h-16 rounded-xl object-cover border border-zinc-200">
-                        <span class="text-xs text-zinc-500">Foto saat ini</span>
-                    </div>
-                @endif
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp"
-                    class="w-full text-xs text-zinc-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer">
-            </div>
-
-            <div class="pt-1">
-                <label class="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
-                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }} class="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500">
-                    <span>Produk aktif (tampil di etalase)</span>
-                </label>
-            </div>
-
-            <div class="pt-3 flex items-center justify-end gap-3">
-                <a href="{{ route('seller.dashboard') }}" class="px-5 py-2.5 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition">
-                    Batal
-                </a>
-                <button type="submit" class="px-6 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs cursor-pointer">
-                    Simpan Perubahan
-                </button>
-            </div>
-        </form>
-    </div>
+        {{-- Tombol Simpan --}}
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem;">
+            <a href="{{ route('seller.dashboard') }}"
+               style="padding: 0.8rem 1.4rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #52525b; font-size: 0.8125rem; font-weight: 700; text-decoration: none;">
+                Batal
+            </a>
+            <button type="submit"
+                    style="padding: 0.85rem 1.75rem; border-radius: 9999px; border: none; font-size: 0.8125rem; font-weight: 700; cursor: pointer;"
+                    class="bg-zinc-900 hover:bg-emerald-600 text-white transition shadow-sm">
+                Simpan Perubahan Toko
+            </button>
+        </div>
+    </form>
 </div>
+
+<script>
+    const logoInput = document.getElementById('logoInput');
+    const previewContainer = document.getElementById('logoPreviewContainer');
+    const storeNameInput = document.getElementById('storeNameInput');
+
+    if (logoInput && previewContainer) {
+        logoInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                previewContainer.innerHTML = `<img src="${ev.target.result}" alt="Preview Logo">`;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (storeNameInput && previewContainer) {
+        storeNameInput.addEventListener('input', () => {
+            const fallback = document.getElementById('logoInitialFallback');
+            if (fallback) {
+                const text = storeNameInput.value.trim();
+                fallback.textContent = text ? text.charAt(0).toUpperCase() : 'T';
+            }
+        });
+    }
+</script>
 @endsection

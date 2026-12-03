@@ -8,8 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Store extends Model
 {
     protected $fillable = [
-        'user_id', 'name', 'slug', 'description', 'logo',
-        'province_id', 'city_id', 'address', 'is_verified',
+        'user_id',
+        'name',
+        'slug',
+        'description',
+        'logo',
+        'province_id',
+        'city_id',
+        'address',
+        'is_verified',
     ];
 
     protected function casts(): array

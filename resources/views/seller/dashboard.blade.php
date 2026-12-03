@@ -21,10 +21,18 @@
         <p class="text-sm text-zinc-500">{{ $store->address }}</p>
     </div>
 
-    <a href="{{ route('seller.products.create') }}"
-       class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-sm font-bold transition shadow-xs">
-        <span>+ Tambah Produk</span>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+    <a href="{{ route('seller.store.edit') }}"
+       style="padding: 0.7rem 1.2rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #18181b; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
+       class="hover:border-emerald-500 hover:text-emerald-700 transition">
+        Pengaturan Toko
     </a>
+
+    <a href="{{ route('seller.products.create') }}"
+       class="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-xs">
+        + Tambah Produk
+    </a>
+</div>
 </div>
 
 @if(! $store->is_verified)

@@ -16,13 +16,14 @@
     {{-- Header Profil Toko --}}
     <div style="background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.04); margin-bottom: 2rem;">
         {{-- Banner Atas --}}
-        <div style="height: 7.5rem; background: linear-gradient(120deg, #18181b 0%, #064e3b 65%, #10b981 100%);"></div>
+        <div style="height: 6.5rem; background: linear-gradient(120deg, #18181b 0%, #064e3b 65%, #10b981 100%);"></div>
 
+        {{-- Area Informasi Toko (Sepenuhnya di Latar Putih) --}}
         <div style="padding: 0 1.75rem 1.75rem;">
-            <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem; margin-top: -2.5rem;">
-                {{-- Avatar & Nama Toko --}}
-                <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem;">
-                    <div style="width: 5.25rem; height: 5.25rem; border-radius: 1.35rem; background: #18181b; border: 4px solid #ffffff; color: #ffffff; font-size: 1.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 8px 16px -4px rgba(0,0,0,0.12); flex-shrink: 0;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-top: 1.15rem;">
+                {{-- Avatar & Identitas Toko --}}
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem;">
+                    <div style="width: 5.25rem; height: 5.25rem; margin-top: -3.25rem; border-radius: 1.35rem; background: #18181b; border: 4px solid #ffffff; color: #ffffff; font-size: 1.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 8px 18px -4px rgba(0,0,0,0.14); flex-shrink: 0;">
                         @if($store->logo)
                             <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                         @else
@@ -30,17 +31,17 @@
                         @endif
                     </div>
 
-                    <div style="padding-bottom: 0.2rem;">
+                    <div>
                         <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
-                            <h1 style="font-size: 1.5rem; font-weight: 800; color: #18181b; margin: 0; letter-spacing: -0.015em;">
+                            <h1 style="font-size: 1.45rem; font-weight: 800; color: #18181b; margin: 0; line-height: 1.2; letter-spacing: -0.015em;">
                                 {{ $store->name }}
                             </h1>
-                            <span style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.7rem; border-radius: 9999px; background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.7rem; font-weight: 700;">
+                            <span style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.75rem; border-radius: 9999px; background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.7rem; font-weight: 700;">
                                 <span style="width: 0.4rem; height: 0.4rem; border-radius: 9999px; background-color: #10b981;"></span>
                                 Toko Terverifikasi
                             </span>
                         </div>
-                        <p style="font-size: 0.78rem; color: #71717a; margin: 0.3rem 0 0;">
+                        <p style="font-size: 0.78rem; color: #71717a; margin: 0.35rem 0 0;">
                             Dikelola oleh <strong style="color: #3f3f46;">{{ $store->user->name }}</strong>
                             <span style="margin: 0 0.4rem; color: #d4d4d8;">&bull;</span>
                             Bergabung {{ $store->created_at->format('M Y') }}
@@ -50,12 +51,12 @@
 
                 {{-- Statistik Toko --}}
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <div style="padding: 0.65rem 1.1rem; border-radius: 1rem; background-color: #fafafa; border: 1px solid #e4e4e7; text-align: center;">
-                        <span style="display: block; font-size: 1.1rem; font-weight: 800; color: #18181b; line-height: 1.1;">{{ $products->count() }}</span>
+                    <div style="padding: 0.65rem 1.15rem; border-radius: 1rem; background-color: #fafafa; border: 1px solid #e4e4e7; text-align: center; min-width: 5.5rem;">
+                        <span style="display: block; font-size: 1.15rem; font-weight: 800; color: #18181b; line-height: 1.15;">{{ $products->count() }}</span>
                         <span style="font-size: 0.68rem; color: #71717a; font-weight: 600;">Produk Aktif</span>
                     </div>
-                    <div style="padding: 0.65rem 1.1rem; border-radius: 1rem; background-color: #fafafa; border: 1px solid #e4e4e7; text-align: center;">
-                        <span style="display: block; font-size: 1.1rem; font-weight: 800; color: #059669; line-height: 1.1;">{{ $storeCategories->count() }}</span>
+                    <div style="padding: 0.65rem 1.15rem; border-radius: 1rem; background-color: #fafafa; border: 1px solid #e4e4e7; text-align: center; min-width: 5.5rem;">
+                        <span style="display: block; font-size: 1.15rem; font-weight: 800; color: #059669; line-height: 1.15;">{{ $storeCategories->count() }}</span>
                         <span style="font-size: 0.68rem; color: #71717a; font-weight: 600;">Kategori</span>
                     </div>
                 </div>
@@ -63,14 +64,14 @@
 
             {{-- Deskripsi & Alamat Toko --}}
             @if($store->description || $store->address)
-                <div style="margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;">
+                <div style="margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
                     @if($store->description)
                         <p style="font-size: 0.8125rem; color: #52525b; line-height: 1.6; margin: 0; max-width: 44rem;">
                             {{ $store->description }}
                         </p>
                     @endif
                     @if($store->address)
-                        <div style="font-size: 0.75rem; color: #71717a; background-color: #fafafa; border: 1px solid #f4f4f5; padding: 0.6rem 0.9rem; border-radius: 0.85rem;">
+                        <div style="font-size: 0.75rem; color: #71717a; background-color: #fafafa; border: 1px solid #e4e4e7; padding: 0.55rem 0.95rem; border-radius: 0.85rem;">
                             <strong style="color: #3f3f46;">Lokasi Toko:</strong> {{ $store->address }}
                         </div>
                     @endif
@@ -172,6 +173,13 @@
             </div>
         @endforelse
     </div>
+
+    {{-- Empty State Pencarian Toko --}}
+    <div id="emptyStoreFilterState"
+         style="display: none; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; padding: 3rem 1.5rem; text-align: center;">
+        <p style="font-size: 0.9rem; font-weight: 700; color: #18181b; margin: 0 0 0.3rem;">Produk tidak ditemukan di toko ini</p>
+        <p style="font-size: 0.75rem; color: #71717a; margin: 0;">Coba pilih kategori lain atau ubah kata kunci pencarian.</p>
+    </div>
 </div>
 
 <script>
@@ -179,9 +187,11 @@
     const storeCatPills = document.querySelectorAll('.store-cat-pill');
     const storeProductCards = document.querySelectorAll('.store-product-card');
     const storeSearchInput = document.getElementById('storeProductSearch');
+    const emptyStoreFilterState = document.getElementById('emptyStoreFilterState');
 
     function filterStoreCatalog() {
         const keyword = (storeSearchInput ? storeSearchInput.value : '').trim().toLowerCase();
+        let visible = 0;
 
         storeCatPills.forEach((pill) => {
             const selected = pill.dataset.category === activeStoreCat;
@@ -194,8 +204,17 @@
         storeProductCards.forEach((card) => {
             const matchCat = activeStoreCat === 'all' || card.dataset.category === activeStoreCat;
             const matchKey = !keyword || (card.dataset.search || '').includes(keyword);
-            card.style.display = (matchCat && matchKey) ? '' : 'none';
+            if (matchCat && matchKey) {
+                card.style.display = '';
+                visible++;
+            } else {
+                card.style.display = 'none';
+            }
         });
+
+        if (emptyStoreFilterState && storeProductCards.length > 0) {
+            emptyStoreFilterState.style.display = visible === 0 ? 'block' : 'none';
+        }
     }
 
     storeCatPills.forEach((pill) => {
