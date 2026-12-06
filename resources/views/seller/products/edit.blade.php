@@ -1,221 +1,246 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan Profil Toko — mabitpreneur')
+@section('title', 'Edit Produk — ' . $product->name . ' — mabitpreneur')
 
 @section('content')
-<style>
-    .store-edit-wrap {
-        max-width: 56rem;
-        margin: 0 auto;
-    }
-    .store-form-input {
-        width: 100%;
-        padding: 0.72rem 0.95rem;
-        border-radius: 0.85rem;
-        border: 1px solid #d4d4d8;
-        font-size: 0.875rem;
-        color: #18181b;
-        background-color: #ffffff;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .store-form-input:focus {
-        outline: none;
-        border-color: #059669;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-    }
-    .logo-preview-box {
-        width: 5.5rem;
-        height: 5.5rem;
-        min-width: 5.5rem;
-        border-radius: 1.35rem;
-        background: linear-gradient(135deg, #18181b, #064e3b);
-        color: #ffffff;
-        font-size: 1.85rem;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border: 2px solid #e4e4e7;
-    }
-    .logo-preview-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-</style>
+    <style>
+        .product-edit-wrapper {
+            max-width: 48rem;
+            margin: 0 auto;
+        }
 
-<div class="store-edit-wrap">
-    {{-- Header & Navigasi --}}
-    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem;">
-        <div>
+        .product-edit-card {
+            background-color: #ffffff;
+            border: 1px solid #e4e4e7;
+            border-radius: 1.75rem;
+            box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .product-edit-section {
+            padding: 1.5rem 1.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .product-edit-section {
+                padding: 1.85rem 2.25rem;
+            }
+        }
+
+        .product-input {
+            width: 100%;
+            padding: 0.7rem 0.95rem;
+            border-radius: 0.85rem;
+            border: 1px solid #d4d4d8;
+            background-color: #ffffff;
+            color: #18181b;
+            font-size: 0.875rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .product-input:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+
+        .product-photo-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.1rem;
+            padding: 1rem 1.15rem;
+            border-radius: 1.15rem;
+            border: 1px dashed #cbd5e1;
+            background-color: #fafafa;
+        }
+
+        .product-photo-preview {
+            width: 4.5rem;
+            height: 4.5rem;
+            min-width: 4.5rem;
+            border-radius: 1rem;
+            background-color: #ffffff;
+            border: 1px solid #e4e4e7;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+
+    <div class="product-edit-wrapper">
+        {{-- Header & Navigasi --}}
+        <div style="margin-bottom: 1.4rem;">
             <a href="{{ route('seller.dashboard') }}"
-               style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; color: #52525b; text-decoration: none; margin-bottom: 0.55rem;">
+                style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8125rem; font-weight: 600; color: #52525b; text-decoration: none; margin-bottom: 0.65rem;">
                 <span>&larr;</span>
                 <span>Kembali ke Dashboard Toko</span>
             </a>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900" style="margin: 0;">
-                Pengaturan Profil Toko
-            </h1>
-            <p style="font-size: 0.8125rem; color: #71717a; margin: 0.3rem 0 0;">
-                Atur identitas toko, logo, dan kota asal pengiriman untuk perhitungan ongkos kirim.
-            </p>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-zinc-900" style="margin: 0;">
+                        Edit Produk
+                    </h1>
+                    <p style="font-size: 0.8rem; color: #71717a; margin: 0.25rem 0 0;">
+                        Perbarui informasi, harga, stok, berat, atau foto untuk
+                        <strong style="color: #18181b;">{{ $product->name }}</strong>.
+                    </p>
+                </div>
+
+                <span
+                    style="padding: 0.3rem 0.8rem; border-radius: 9999px; background-color: #f4f4f5; color: #52525b; font-size: 0.72rem; font-weight: 700;">
+                    {{ $store->name }}
+                </span>
+            </div>
         </div>
 
-        @if($store->is_verified)
-            <a href="{{ route('stores.show', $store->slug) }}"
-               target="_blank"
-               style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.05rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #18181b; font-size: 0.75rem; font-weight: 700; text-decoration: none;"
-               class="hover:border-emerald-500 hover:text-emerald-700 transition">
-                <span>Lihat Halaman Toko Publik</span>
-                <span>&nearr;</span>
-            </a>
+        @if ($errors->any())
+            <div
+                style="margin-bottom: 1.25rem; padding: 0.9rem 1.15rem; border-radius: 1rem; background-color: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.8rem;">
+                <strong style="display: block; margin-bottom: 0.25rem;">Periksa kembali data produk:</strong>
+                <ul style="margin: 0; padding-left: 1.15rem;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
+
+        <form action="{{ route('seller.products.update', $product) }}" method="POST" enctype="multipart/form-data"
+            class="product-edit-card">
+            @csrf
+            @method('PUT')
+
+            <div class="product-edit-section" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div>
+                    <label for="name" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama Produk</label>
+                    <input type="text" id="name" name="name" value="{{ old('name', $product->name) }}" required
+                        class="product-input">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="category_id" class="block text-xs font-bold text-zinc-700 mb-1.5">Kategori</label>
+                        <select id="category_id" name="category_id" required class="product-input">
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}"
+                                    {{ (int) old('category_id', $product->category_id) === (int) $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="price" class="block text-xs font-bold text-zinc-700 mb-1.5">Harga (Rp)</label>
+                        <input type="number" id="price" name="price" min="100" max="100000000" step="1"
+                            value="{{ old('price', (int) $product->price) }}" required class="product-input">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="stock" class="block text-xs font-bold text-zinc-700 mb-1.5">Stok Tersedia</label>
+                        <input type="number" id="stock" name="stock" min="0" max="1000000" step="1"
+                            value="{{ old('stock', (int) $product->stock) }}" required class="product-input">
+                    </div>
+
+                    <div>
+                        <label for="weight" class="block text-xs font-bold text-zinc-700 mb-1.5">Berat Produk
+                            (gram)</label>
+                        <input type="number" id="weight" name="weight" min="1" max="1000000" step="1"
+                            value="{{ old('weight', (int) $product->weight) }}" required class="product-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-xs font-bold text-zinc-700 mb-1.5">Deskripsi Produk</label>
+                    <textarea id="description" name="description" rows="4" required class="product-input" style="resize: vertical;">{{ old('description', $product->description) }}</textarea>
+                </div>
+
+                <div>
+                    <label for="image" class="block text-xs font-bold text-zinc-700 mb-1.5">Foto Produk</label>
+                    <div class="product-photo-box">
+                        <div class="product-photo-preview" id="productPhotoPreviewBox">
+                            @if ($product->image)
+                                <img id="productPhotoPreviewImg" src="{{ asset('storage/' . $product->image) }}"
+                                    alt="{{ $product->name }}">
+                            @else
+                                <img id="productPhotoPreviewImg" src="" alt="{{ $product->name }}"
+                                    style="display: none;">
+                                <span id="productPhotoInitial" style="font-weight: 800; color: #71717a; font-size: 1.1rem;">
+                                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <div style="flex: 1; min-width: 12rem;">
+                            <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp"
+                                style="display: block; width: 100%; font-size: 0.78rem; color: #3f3f46; cursor: pointer;">
+                            <p style="font-size: 0.7rem; color: #71717a; margin: 0.4rem 0 0;">
+                                Format JPG, JPEG, PNG, atau WEBP (maksimal 2 MB).
+                                @if ($product->image)
+                                    Kosongkan jika tidak ingin mengganti foto saat ini.
+                                @else
+                                    Pilih foto untuk melengkapi katalog produk.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding-top: 0.25rem;">
+                    <label
+                        style="display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.8rem; font-weight: 700; color: #27272a; cursor: pointer;">
+                        <input type="checkbox" name="is_active" value="1"
+                            {{ old('is_active', $product->is_active) ? 'checked' : '' }}
+                            style="width: 1rem; height: 1rem; accent-color: #059669; border-radius: 0.25rem;">
+                        <span>Produk aktif dan tampil di katalog toko</span>
+                    </label>
+                </div>
+            </div>
+
+            <div
+                style="padding: 1.1rem 1.75rem; background-color: #fafafa; border-top: 1px solid #f4f4f5; display: flex; align-items: center; justify-content: flex-end; gap: 0.65rem;">
+                <a href="{{ route('seller.dashboard') }}"
+                    style="padding: 0.7rem 1.35rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #52525b; font-size: 0.78rem; font-weight: 700; text-decoration: none;">
+                    Batal
+                </a>
+                <button type="submit"
+                    style="padding: 0.72rem 1.5rem; border-radius: 9999px; border: none; font-size: 0.78rem; font-weight: 700; cursor: pointer;"
+                    class="bg-zinc-900 hover:bg-emerald-600 text-white transition shadow-xs">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
 
-    {{-- Validasi Error --}}
-    @if($errors->any())
-        <div style="margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 1rem; background-color: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 0.8125rem;">
-            <strong style="display: block; margin-bottom: 0.3rem;">Periksa kembali isian berikut:</strong>
-            <ul style="margin: 0; padding-left: 1.2rem;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <script>
+        document.getElementById('image')?.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            const previewImg = document.getElementById('productPhotoPreviewImg');
+            const initialSpan = document.getElementById('productPhotoInitial');
 
-    <form action="{{ route('seller.store.update') }}" method="POST" enctype="multipart/form-data"
-          style="display: flex; flex-direction: column; gap: 1.5rem;">
-        @csrf
-        @method('PUT')
-
-        {{-- Kartu 1: Logo & Identitas Toko --}}
-        <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-xs" style="padding: 1.75rem;">
-            <div style="padding-bottom: 1rem; margin-bottom: 1.35rem; border-bottom: 1px solid #f4f4f5;">
-                <h2 style="font-size: 1rem; font-weight: 800; color: #18181b; margin: 0;">Identitas &amp; Logo Toko</h2>
-                <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
-                    Logo akan tampil di kartu produk, halaman detail produk, dan profil publik toko.
-                </p>
-            </div>
-
-            {{-- Upload & Live Preview Logo --}}
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.1rem; border-radius: 1.25rem; background-color: #fafafa; border: 1px solid #e4e4e7; margin-bottom: 1.35rem;">
-                <div class="logo-preview-box" id="logoPreviewContainer">
-                    @if($store->logo)
-                        <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" id="logoPreviewImg">
-                    @else
-                        <span id="logoInitialFallback">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
-                    @endif
-                </div>
-
-                <div style="flex: 1; min-width: 14rem;">
-                    <label for="logoInput" style="display: block; font-size: 0.78rem; font-weight: 700; color: #18181b; margin-bottom: 0.4rem;">
-                        Unggah Logo Toko
-                    </label>
-                    <input type="file" name="logo" id="logoInput" accept="image/png,image/jpeg,image/webp"
-                           style="font-size: 0.78rem; color: #52525b;">
-                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.35rem 0 0;">
-                        Format JPG, PNG, atau WEBP (rasio 1:1 disarankan, maksimal 2 MB).
-                    </p>
-
-                    @if($store->logo)
-                        <label style="display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.72rem; font-weight: 600; color: #dc2626; cursor: pointer;">
-                            <input type="checkbox" name="remove_logo" value="1" style="accent-color: #dc2626;">
-                            <span>Hapus logo saat ini (gunakan inisial huruf)</span>
-                        </label>
-                    @endif
-                </div>
-            </div>
-
-            {{-- Nama & Deskripsi Toko --}}
-            <div style="display: flex; flex-direction: column; gap: 1.15rem;">
-                <div>
-                    <label for="storeNameInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Nama Toko</label>
-                    <input type="text" name="name" id="storeNameInput" value="{{ old('name', $store->name) }}" required class="store-form-input">
-                </div>
-
-                <div>
-                    <label for="storeDescInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Deskripsi Singkat Toko</label>
-                    <textarea name="description" id="storeDescInput" rows="3"
-                              placeholder="Ceritakan produk unggulan, jam operasional, atau layanan pesan antar di sekitar kampus..."
-                              class="store-form-input" style="resize: vertical;">{{ old('description', $store->description) }}</textarea>
-                </div>
-            </div>
-        </div>
-
-        {{-- Kartu 2: Lokasi & Kota Asal Pengiriman --}}
-        <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-xs" style="padding: 1.75rem;">
-            <div style="padding-bottom: 1rem; margin-bottom: 1.35rem; border-bottom: 1px solid #f4f4f5;">
-                <h2 style="font-size: 1rem; font-weight: 800; color: #18181b; margin: 0;">Lokasi &amp; Asal Pengiriman</h2>
-                <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
-                    Digunakan sebagai titik asal kalkulasi tarif ongkos kirim dan informasi titik temu pembeli.
-                </p>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 1.15rem;">
-                <div>
-                    <label for="storeCitySelect" class="block text-xs font-semibold text-zinc-700 mb-1.5">Kota / Kabupaten Asal Pengiriman</label>
-                    <select name="city_id" id="storeCitySelect" required class="store-form-input">
-                        @foreach($cities as $city)
-                            <option value="{{ $city['id'] }}" {{ (int) old('city_id', $store->city_id ?? 79) === (int) $city['id'] ? 'selected' : '' }}>
-                                {{ $city['name'] }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label for="storeAddressInput" class="block text-xs font-semibold text-zinc-700 mb-1.5">Alamat Lengkap Toko / Titik Pickup</label>
-                    <textarea name="address" id="storeAddressInput" rows="3" required
-                              placeholder="Contoh: Kampus Universitas Djuanda / Asrama Bina Tauhid, Jl. Tol Ciawi No. 1, Bogor"
-                              class="store-form-input" style="resize: vertical;">{{ old('address', $store->address) }}</textarea>
-                </div>
-            </div>
-        </div>
-
-        {{-- Tombol Simpan --}}
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem;">
-            <a href="{{ route('seller.dashboard') }}"
-               style="padding: 0.8rem 1.4rem; border-radius: 9999px; border: 1px solid #e4e4e7; background-color: #ffffff; color: #52525b; font-size: 0.8125rem; font-weight: 700; text-decoration: none;">
-                Batal
-            </a>
-            <button type="submit"
-                    style="padding: 0.85rem 1.75rem; border-radius: 9999px; border: none; font-size: 0.8125rem; font-weight: 700; cursor: pointer;"
-                    class="bg-zinc-900 hover:bg-emerald-600 text-white transition shadow-sm">
-                Simpan Perubahan Toko
-            </button>
-        </div>
-    </form>
-</div>
-
-<script>
-    const logoInput = document.getElementById('logoInput');
-    const previewContainer = document.getElementById('logoPreviewContainer');
-    const storeNameInput = document.getElementById('storeNameInput');
-
-    if (logoInput && previewContainer) {
-        logoInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
+            if (!file || !previewImg) return;
 
             const reader = new FileReader();
-            reader.onload = (ev) => {
-                previewContainer.innerHTML = `<img src="${ev.target.result}" alt="Preview Logo">`;
+            reader.onload = function(event) {
+                previewImg.src = event.target?.result || '';
+                previewImg.style.display = 'block';
+                if (initialSpan) {
+                    initialSpan.style.display = 'none';
+                }
             };
             reader.readAsDataURL(file);
         });
-    }
-
-    if (storeNameInput && previewContainer) {
-        storeNameInput.addEventListener('input', () => {
-            const fallback = document.getElementById('logoInitialFallback');
-            if (fallback) {
-                const text = storeNameInput.value.trim();
-                fallback.textContent = text ? text.charAt(0).toUpperCase() : 'T';
-            }
-        });
-    }
-</script>
+    </script>
 @endsection

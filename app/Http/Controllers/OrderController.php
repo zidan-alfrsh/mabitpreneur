@@ -50,31 +50,40 @@ class OrderController extends Controller
     {
         abort_if((int) $order->user_id !== (int) Auth::id(), 403);
 
-        if ($order->order_status !== 'pending') {
-            return back()->with('error', 'Pesanan hanya dapat dibatalkan saat masih berstatus Menunggu Konfirmasi.');
-        }
+        $result = DB::transaction(function () use ($order) {
+            $lockedOrder = Order::with('items.product')
+                ->where('id', $order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($order->payment_status === 'paid') {
-            return back()->with('error', 'Pesanan yang sudah dibayar lunas tidak dapat dibatalkan langsung.');
-        }
+            if ($lockedOrder->payment_status === 'paid') {
+                return ['ok' => false, 'message' => 'Pesanan yang sudah dibayar lunas tidak dapat dibatalkan langsung.'];
+            }
 
-        DB::transaction(function () use ($order) {
-            $order->load('items.product');
+            if ($lockedOrder->order_status !== 'pending') {
+                return ['ok' => false, 'message' => 'Pesanan hanya dapat dibatalkan saat masih berstatus Menunggu Konfirmasi.'];
+            }
 
-            foreach ($order->items as $item) {
+            foreach ($lockedOrder->items as $item) {
                 if ($item->product) {
                     $item->product->increment('stock', (int) $item->quantity);
                 }
             }
 
-            $order->update([
+            $lockedOrder->update([
                 'order_status' => 'cancelled',
             ]);
+
+            return ['ok' => true, 'invoice' => $lockedOrder->invoice_number];
         });
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('success', 'Pesanan ' . $order->invoice_number . ' berhasil dibatalkan dan stok produk telah dikembalikan.');
+            ->with('success', 'Pesanan ' . $result['invoice'] . ' berhasil dibatalkan dan stok produk telah dikembalikan.');
     }
 
     public function complete(Request $request, Order $order)
@@ -85,24 +94,32 @@ class OrderController extends Controller
 
         abort_unless($isBuyer || $isSeller, 403);
 
-        if ($order->order_status === 'cancelled') {
-            return back()->with('error', 'Pesanan yang dibatalkan tidak dapat ditandai selesai.');
-        }
+        $result = DB::transaction(function () use ($order) {
+            $lockedOrder = Order::where('id', $order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($order->order_status === 'completed') {
-            return back()->with('info', 'Pesanan ini sudah berstatus selesai.');
-        }
+            if ($lockedOrder->order_status === 'cancelled') {
+                return ['type' => 'error', 'message' => 'Pesanan yang dibatalkan tidak dapat ditandai selesai.'];
+            }
 
-        $extraAttributes = [];
-        if (Schema::hasColumn('orders', 'completed_at')) {
-            $extraAttributes['completed_at'] = now();
-        }
+            if ($lockedOrder->order_status === 'completed') {
+                return ['type' => 'info', 'message' => 'Pesanan ini sudah berstatus selesai.'];
+            }
 
-        $order->update(array_merge([
-            'order_status' => 'completed',
-        ], $extraAttributes));
+            $extraAttributes = [];
+            if (Schema::hasColumn('orders', 'completed_at')) {
+                $extraAttributes['completed_at'] = now();
+            }
 
-        return back()->with('success', 'Pesanan ' . $order->invoice_number . ' telah ditandai selesai / diterima.');
+            $lockedOrder->update(array_merge([
+                'order_status' => 'completed',
+            ], $extraAttributes));
+
+            return ['type' => 'success', 'message' => 'Pesanan ' . $lockedOrder->invoice_number . ' telah ditandai selesai / diterima.'];
+        });
+
+        return back()->with($result['type'], $result['message']);
     }
 
     private function syncMidtransStatus(Order $order): void
@@ -139,14 +156,46 @@ class OrderController extends Controller
             }
 
             if (in_array($txStatus, ['settlement', 'capture'], true) && $fraudStatus !== 'challenge') {
-                $order->update(array_merge([
-                    'payment_status' => 'paid',
-                    'order_status' => $order->order_status === 'pending' ? 'processing' : $order->order_status,
-                ], $extraAttributes));
+                DB::transaction(function () use ($order, $extraAttributes) {
+                    $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->first();
+                    if (! $lockedOrder) {
+                        return;
+                    }
+
+                    $lockedOrder->update(array_merge([
+                        'payment_status' => 'paid',
+                        'order_status' => $lockedOrder->order_status === 'pending' ? 'processing' : $lockedOrder->order_status,
+                    ], $extraAttributes));
+                });
             } elseif (in_array($txStatus, ['expire', 'cancel', 'deny'], true)) {
-                $order->update(array_merge([
-                    'order_status' => 'cancelled',
-                ], $extraAttributes));
+                DB::transaction(function () use ($order, $extraAttributes, $txStatus) {
+                    $lockedOrder = Order::with('items.product')
+                        ->where('id', $order->id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $lockedOrder || $lockedOrder->payment_status === 'paid') {
+                        return;
+                    }
+
+                    if ($lockedOrder->order_status !== 'cancelled') {
+                        foreach ($lockedOrder->items as $item) {
+                            if ($item->product) {
+                                $item->product->increment('stock', (int) $item->quantity);
+                            }
+                        }
+                    }
+
+                    $updateData = array_merge([
+                        'order_status' => 'cancelled',
+                    ], $extraAttributes);
+
+                    if (Schema::hasColumn('orders', 'payment_status')) {
+                        $updateData['payment_status'] = $txStatus === 'expire' ? 'expired' : 'failed';
+                    }
+
+                    $lockedOrder->update($updateData);
+                });
             } elseif (! empty($extraAttributes)) {
                 $order->update($extraAttributes);
             }

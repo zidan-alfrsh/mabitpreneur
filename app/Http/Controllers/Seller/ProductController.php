@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\ShippingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,12 +34,12 @@ class ProductController extends Controller
         $store = $this->getSellerStore();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'price' => ['required', 'numeric', 'min:100'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'weight' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string'],
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'price' => ['required', 'numeric', 'min:100', 'max:100000000'],
+            'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'weight' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'description' => ['required', 'string', 'min:3', 'max:5000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -48,15 +49,18 @@ class ProductController extends Controller
             $imagePath = $request->file('image')->store('products', 'public');
         }
 
+        $cleanName = strip_tags(trim($validated['name']));
+        $cleanDescription = strip_tags(trim($validated['description']));
+
         Product::create([
             'store_id' => $store->id,
-            'category_id' => $validated['category_id'],
-            'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']) . '-' . Str::lower(Str::random(5)),
-            'description' => $validated['description'],
+            'category_id' => (int) $validated['category_id'],
+            'name' => $cleanName,
+            'slug' => Str::slug($cleanName) . '-' . Str::lower(Str::random(5)),
+            'description' => $cleanDescription,
             'price' => $validated['price'],
-            'stock' => $validated['stock'],
-            'weight' => $validated['weight'],
+            'stock' => (int) $validated['stock'],
+            'weight' => (int) $validated['weight'],
             'image' => $imagePath,
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -68,7 +72,7 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         $store = $this->getSellerStore();
-        abort_if($product->store_id !== $store->id, 403);
+        abort_if((int) $product->store_id !== (int) $store->id, 403);
 
         $categories = Category::orderBy('name')->get();
 
@@ -78,37 +82,40 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $store = $this->getSellerStore();
-        abort_if($product->store_id !== $store->id, 403);
+        abort_if((int) $product->store_id !== (int) $store->id, 403);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'price' => ['required', 'numeric', 'min:100'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'weight' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string'],
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'price' => ['required', 'numeric', 'min:100', 'max:100000000'],
+            'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'weight' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'description' => ['required', 'string', 'min:3', 'max:5000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = $product->image;
         if ($request->hasFile('image')) {
-            if ($product->image) {
+            if (! empty($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
             $imagePath = $request->file('image')->store('products', 'public');
         }
 
+        $cleanName = strip_tags(trim($validated['name']));
+        $cleanDescription = strip_tags(trim($validated['description']));
+
         $product->update([
-            'category_id' => $validated['category_id'],
-            'name' => $validated['name'],
-            'slug' => $product->name !== $validated['name']
-                ? Str::slug($validated['name']) . '-' . Str::lower(Str::random(5))
+            'category_id' => (int) $validated['category_id'],
+            'name' => $cleanName,
+            'slug' => $product->name !== $cleanName
+                ? Str::slug($cleanName) . '-' . Str::lower(Str::random(5))
                 : $product->slug,
-            'description' => $validated['description'],
+            'description' => $cleanDescription,
             'price' => $validated['price'],
-            'stock' => $validated['stock'],
-            'weight' => $validated['weight'],
+            'stock' => (int) $validated['stock'],
+            'weight' => (int) $validated['weight'],
             'image' => $imagePath,
             'is_active' => $request->boolean('is_active'),
         ]);
@@ -120,9 +127,9 @@ class ProductController extends Controller
     public function destroy(Product $product): RedirectResponse
     {
         $store = $this->getSellerStore();
-        abort_if($product->store_id !== $store->id, 403);
+        abort_if((int) $product->store_id !== (int) $store->id, 403);
 
-        if ($product->image) {
+        if (! empty($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
 

@@ -1,17 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController as SellerProductController;
-use App\Http\Controllers\Seller\StoreController as SellerStoreController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Seller\ReportController as SellerReportController;
+use App\Http\Controllers\Seller\StoreController as SellerStoreController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -20,7 +20,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Depan / Storefront (Bisa diakses tanpa login)
+/*
+|--------------------------------------------------------------------------
+| Halaman Publik / Katalog
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/', function () {
     $categories = Category::withCount('products')->get();
     $products = Product::with(['store', 'category'])
@@ -34,11 +39,14 @@ Route::get('/', function () {
     return view('home', compact('categories', 'products'));
 })->name('home');
 
-// Halaman Detail Produk & Profil Toko Publik
 Route::get('/products/{product}', [CatalogController::class, 'showProduct'])->name('products.show');
 Route::get('/stores/{store:slug}', [CatalogController::class, 'showStore'])->name('stores.show');
 
-// Autentikasi (Guest)
+/*
+|--------------------------------------------------------------------------
+| Autentikasi
+|--------------------------------------------------------------------------
+*/
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -46,12 +54,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Area Customer / Pembeli
+/*
+|--------------------------------------------------------------------------
+| Area Customer / Pembeli
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::prefix('cart')->name('cart.')->group(function () {
         Route::get('/', [CartController::class, 'index'])->name('index');
@@ -60,27 +71,35 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         Route::delete('/{cart}', [CartController::class, 'destroy'])->name('destroy');
     });
 
-    Route::get('/checkout/{store}', [CheckoutController::class, 'show'])->name('checkout.show');
-    Route::post('/checkout/shipping-cost', [CheckoutController::class, 'shippingCost'])->name('checkout.shipping-cost');
-    Route::post('/checkout/{store}', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::prefix('checkout')->name('checkout.')->group(function () {
+        Route::post('/shipping-cost', [CheckoutController::class, 'shippingCost'])->name('shipping-cost');
+        Route::get('/{store}', [CheckoutController::class, 'show'])->name('show');
+        Route::post('/{store}', [CheckoutController::class, 'store'])->name('store');
+    });
 
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{order}/pay', [PaymentController::class, 'createSnapToken'])->name('orders.pay');
-    Route::post('/orders/{order}/confirm-paid', [PaymentController::class, 'markAsPaid'])->name('orders.confirm-paid');
-    Route::patch('/orders/{order}/complete', [OrderController::class, 'complete'])->name('orders.complete');
-    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])->name('orders.reviews.store');
+    Route::prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+        Route::post('/{order}/pay', [PaymentController::class, 'createSnapToken'])->name('pay');
+        Route::post('/{order}/confirm-paid', [PaymentController::class, 'markAsPaid'])->name('confirm-paid');
+        Route::patch('/{order}/complete', [OrderController::class, 'complete'])->name('complete');
+        Route::patch('/{order}/cancel', [OrderController::class, 'cancel'])->name('cancel');
+        Route::post('/{order}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    });
 });
 
-// Area Seller / Admin Toko Mahasiswa
+/*
+|--------------------------------------------------------------------------
+| Area Seller / Admin Toko Mahasiswa
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
     Route::get('/dashboard', function () {
         $store = Store::with([
             'products' => fn($q) => $q->with('category')
                 ->withCount('reviews')
                 ->withAvg('reviews', 'rating'),
-            'orders' => fn($q) => $q->with(['user', 'items.product', 'reviews.product'])->latest(),
+            'orders' => fn($q) => $q->with(['user', 'items.product', 'reviews.user', 'reviews.product'])->latest(),
         ])
             ->where('user_id', Auth::id())
             ->firstOrFail();
@@ -93,11 +112,16 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 
     Route::resource('products', SellerProductController::class)->except(['index', 'show']);
     Route::patch('/orders/{order}/status', [SellerOrderController::class, 'updateStatus'])->name('orders.update-status');
+
     Route::get('/reports', [SellerReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [SellerReportController::class, 'exportCsv'])->name('reports.export');
 });
 
-// Area Super Admin Mabitpreneur
+/*
+|--------------------------------------------------------------------------
+| Area Super Admin
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
         $stats = [
@@ -132,5 +156,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
 });
 
-// Webhook Midtrans
+/*
+|--------------------------------------------------------------------------
+| Webhook Eksternal
+|--------------------------------------------------------------------------
+*/
 Route::post('/midtrans/notification', [PaymentController::class, 'notification'])->name('midtrans.notification');

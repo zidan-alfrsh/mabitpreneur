@@ -82,9 +82,10 @@ class CheckoutController extends Controller
             'recipient_phone' => ['required', 'string', 'max:30'],
             'destination_city_name' => ['required_unless:courier,pickup', 'nullable', 'string', 'max:100'],
             'address_detail' => ['required', 'string', 'max:500'],
-            'courier' => ['required', 'string', 'in:pickup,jne,pos,tiki'],
+            'courier' => ['required', 'string', 'in:pickup,jne,pos,tiki,jnt,sicepat,anteraja'],
             'shipping_service' => ['required', 'string', 'max:120'],
-            'shipping_cost' => ['required', 'numeric', 'min:0'],
+            'shipping_cost' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'payment_method' => ['nullable', 'string', 'in:midtrans,cod'],
         ]);
 
         $cartItems = Cart::with('product')
@@ -110,13 +111,28 @@ class CheckoutController extends Controller
                     $totalPrice += $product->price * $item->quantity;
                 }
 
-                $isPickup = $validated['courier'] === 'pickup';
+                $recipientName = strip_tags(trim($validated['recipient_name']));
+                $recipientPhone = trim($validated['recipient_phone']);
+                $addressDetail = strip_tags(trim($validated['address_detail']));
+                $cityName = strip_tags(trim((string) ($validated['destination_city_name'] ?? '')));
+
+                $recipientName = strip_tags(trim($validated['recipient_name']));
+                $recipientPhone = trim($validated['recipient_phone']);
+                $addressDetail = strip_tags(trim($validated['address_detail']));
+                $cityName = strip_tags(trim((string) ($validated['destination_city_name'] ?? '')));
+
+                $isPickup = strtolower($validated['courier']) === 'pickup';
+                $isCod = $isPickup && ($validated['payment_method'] ?? 'midtrans') === 'cod';
                 $shippingCost = $isPickup ? 0 : (float) $validated['shipping_cost'];
                 $grandTotal = $totalPrice + $shippingCost;
 
                 $fullAddress = $isPickup
-                    ? "{$validated['recipient_name']} ({$validated['recipient_phone']}) — [AMBIL DI KAMPUS] {$validated['address_detail']}"
-                    : "{$validated['recipient_name']} ({$validated['recipient_phone']}) — {$validated['address_detail']}, {$validated['destination_city_name']}";
+                    ? "{$recipientName} ({$recipientPhone}) — [AMBIL DI KAMPUS] {$addressDetail}"
+                    : "{$recipientName} ({$recipientPhone}) — {$addressDetail}, {$cityName}";
+
+                $shippingServiceLabel = $isCod
+                    ? 'Ambil di Kampus (COD / Bayar di Tempat)'
+                    : $validated['shipping_service'];
 
                 $order = Order::create([
                     'user_id' => Auth::id(),
@@ -126,10 +142,10 @@ class CheckoutController extends Controller
                     'shipping_cost' => $shippingCost,
                     'grand_total' => $grandTotal,
                     'courier' => strtoupper($validated['courier']),
-                    'shipping_service' => $validated['shipping_service'],
+                    'shipping_service' => $shippingServiceLabel,
                     'shipping_address' => $fullAddress,
                     'payment_status' => 'unpaid',
-                    'order_status' => 'pending',
+                    'order_status' => $isCod ? 'processing' : 'pending',
                 ]);
 
                 foreach ($cartItems as $item) {

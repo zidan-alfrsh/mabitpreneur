@@ -12,7 +12,7 @@ class ReviewController extends Controller
 {
     public function store(Request $request, Order $order): RedirectResponse
     {
-        abort_if($order->user_id !== Auth::id(), 403);
+        abort_if((int) $order->user_id !== (int) Auth::id(), 403);
 
         if ($order->order_status !== 'completed') {
             return back()->with('error', 'Ulasan hanya dapat diberikan setelah pesanan berstatus Selesai.');
@@ -24,21 +24,27 @@ class ReviewController extends Controller
             'comment' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $productId = (int) $validated['product_id'];
+
         $isPurchasedInOrder = $order->items()
-            ->where('product_id', $validated['product_id'])
+            ->where('product_id', $productId)
             ->exists();
 
         abort_if(! $isPurchasedInOrder, 403);
 
+        $cleanComment = isset($validated['comment'])
+            ? strip_tags(trim($validated['comment']))
+            : null;
+
         Review::updateOrCreate(
             [
                 'user_id' => Auth::id(),
-                'product_id' => $validated['product_id'],
+                'product_id' => $productId,
                 'order_id' => $order->id,
             ],
             [
                 'rating' => (int) $validated['rating'],
-                'comment' => $validated['comment'] ?? null,
+                'comment' => $cleanComment !== '' ? $cleanComment : null,
             ]
         );
 

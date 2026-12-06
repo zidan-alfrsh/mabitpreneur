@@ -3,6 +3,11 @@
 @section('title', 'Detail Pesanan ' . $order->invoice_number . ' — mabitpreneur')
 
 @section('content')
+    @php
+        $isPickupOrder = strtoupper((string) $order->courier) === 'PICKUP';
+        $isCodOrder = $isPickupOrder && str_contains(strtolower((string) $order->shipping_service), 'cod');
+    @endphp
+
     <style>
         .invoice-container {
             max-width: 52rem;
@@ -45,6 +50,16 @@
             height: 100%;
             object-fit: cover;
             display: block;
+        }
+
+        .cod-notice-box {
+            padding: 0.95rem 1.1rem;
+            border-radius: 1.1rem;
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 0.78rem;
+            line-height: 1.55;
         }
     </style>
 
@@ -110,6 +125,13 @@
                                     style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background-color: #ef4444;"></span>
                                 Dibatalkan / Tidak Dibayar
                             </span>
+                        @elseif ($isCodOrder)
+                            <span
+                                style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.9rem; border-radius: 9999px; background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.75rem; font-weight: 700;">
+                                <span
+                                    style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background-color: #10b981;"></span>
+                                COD — Bayar di Tempat
+                            </span>
                         @else
                             <span
                                 style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.9rem; border-radius: 9999px; background-color: #fffbeb; border: 1px solid #fde68a; color: #b45309; font-size: 0.75rem; font-weight: 700;">
@@ -138,6 +160,15 @@
 
             {{-- Isi Utama Invoice --}}
             <div class="invoice-section" style="display: flex; flex-direction: column; gap: 1.75rem;">
+                {{-- Info Khusus COD Ambil di Kampus --}}
+                @if ($isCodOrder && $order->payment_status !== 'paid' && $order->order_status !== 'cancelled')
+                    <div class="cod-notice-box">
+                        <strong>Pembayaran COD (Ambil di Kampus):</strong> Kamu tidak perlu membayar online sekarang.
+                        Siapkan uang pas sejumlah <strong>Rp {{ number_format($order->grand_total, 0, ',', '.') }}</strong>
+                        dan serahkan langsung kepada penjual saat ketemuan sesuai titik temu yang disepakati.
+                    </div>
+                @endif
+
                 {{-- 1. Rincian Produk --}}
                 <div>
                     <div
@@ -232,6 +263,14 @@
                     </div>
 
                     <div
+                        style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8125rem; color: #52525b;">
+                        <span>Metode Pembayaran</span>
+                        <span style="font-weight: 700; color: #18181b;">
+                            {{ $isCodOrder ? 'COD / Bayar di Tempat' : 'Midtrans / Online' }}
+                        </span>
+                    </div>
+
+                    <div
                         style="display: flex; align-items: center; justify-content: space-between; padding-top: 0.85rem; margin-top: 0.2rem; border-top: 1px dashed #d4d4d8;">
                         <span style="font-size: 0.9375rem; font-weight: 800; color: #18181b;">Total Pembayaran</span>
                         <span style="font-size: 1.25rem; font-weight: 800; color: #059669;">
@@ -240,8 +279,8 @@
                     </div>
                 </div>
 
-                {{-- 4. Tombol Pembayaran (Jika Belum Dibayar & Belum Dibatalkan) --}}
-                @if ($order->payment_status === 'unpaid' && $order->order_status !== 'cancelled')
+                {{-- 4. Tombol Pembayaran Midtrans (Jika Belum Dibayar, Bukan COD, & Belum Dibatalkan) --}}
+                @if ($order->payment_status === 'unpaid' && !$isCodOrder && $order->order_status !== 'cancelled')
                     <div style="padding-top: 0.25rem;">
                         <button type="button" id="payButton"
                             style="width: 100%; padding: 1rem 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700;"
@@ -374,7 +413,7 @@
         @endif
     </div>
 
-    @if ($order->payment_status === 'unpaid' && $order->order_status !== 'cancelled')
+    @if ($order->payment_status === 'unpaid' && !$isCodOrder && $order->order_status !== 'cancelled')
         @php
             $midtransClientKey = config('services.midtrans.client_key');
             $midtransSnapJs = config('services.midtrans.is_production')

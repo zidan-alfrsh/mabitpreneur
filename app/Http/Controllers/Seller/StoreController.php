@@ -28,18 +28,24 @@ class StoreController extends Controller
         $store = Store::where('user_id', Auth::id())->firstOrFail();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('stores', 'name')->ignore($store->id)],
+            'name' => ['required', 'string', 'min:2', 'max:100', Rule::unique('stores', 'name')->ignore($store->id)],
             'description' => ['nullable', 'string', 'max:1000'],
-            'city_id' => ['required', 'integer'],
-            'address' => ['required', 'string', 'max:500'],
+            'city_id' => ['required', 'integer', 'min:1'],
+            'address' => ['required', 'string', 'min:5', 'max:500'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_logo' => ['nullable', 'boolean'],
         ]);
 
+        $cleanName = strip_tags(trim($validated['name']));
+        $cleanDescription = isset($validated['description'])
+            ? strip_tags(trim($validated['description']))
+            : null;
+        $cleanAddress = strip_tags(trim($validated['address']));
+
         // Perbarui slug hanya jika nama toko berubah
         $slug = $store->slug;
-        if ($validated['name'] !== $store->name) {
-            $baseSlug = Str::slug($validated['name']);
+        if ($cleanName !== $store->name) {
+            $baseSlug = Str::slug($cleanName);
             $slug = $baseSlug;
             $counter = 1;
             while (Store::where('slug', $slug)->where('id', '!=', $store->id)->exists()) {
@@ -51,25 +57,25 @@ class StoreController extends Controller
         $logoPath = $store->logo;
 
         // Hapus logo lama jika user mencentang hapus logo
-        if ($request->boolean('remove_logo') && $logoPath) {
+        if ($request->boolean('remove_logo') && ! empty($logoPath)) {
             Storage::disk('public')->delete($logoPath);
             $logoPath = null;
         }
 
         // Upload logo baru jika dipilih
         if ($request->hasFile('logo')) {
-            if ($logoPath) {
+            if (! empty($logoPath)) {
                 Storage::disk('public')->delete($logoPath);
             }
             $logoPath = $request->file('logo')->store('stores', 'public');
         }
 
         $store->update([
-            'name' => $validated['name'],
+            'name' => $cleanName,
             'slug' => $slug,
-            'description' => $validated['description'] ?? null,
+            'description' => $cleanDescription !== '' ? $cleanDescription : null,
             'city_id' => (int) $validated['city_id'],
-            'address' => $validated['address'],
+            'address' => $cleanAddress,
             'logo' => $logoPath,
         ]);
 

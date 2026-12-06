@@ -108,6 +108,18 @@
             font-size: 0.75rem;
             line-height: 1.5;
         }
+
+        .payment-option-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            padding: 0.85rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #e4e4e7;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
     </style>
 
     <div class="checkout-wrapper">
@@ -206,8 +218,8 @@
                         <div id="pickupPresetWrapper">
                             <div class="pickup-info-box" style="margin-bottom: 0.75rem;">
                                 <strong>Ambil di Kampus (Tanpa Ongkir / Rp 0):</strong> Pilih area kampus di bawah atau
-                                tulis lokasi &amp; waktu kesepakatan. Setelah pesanan dibuat, kamu bisa langsung konfirmasi
-                                jam &amp; titik temu dengan penjual.
+                                tulis lokasi &amp; waktu kesepakatan. Kamu bisa memilih bayar tunai saat ketemuan (COD)
+                                atau bayar online via Midtrans.
                             </div>
                             <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Pilih Cepat Area Kampus /
                                 Kesepakatan</label>
@@ -238,7 +250,7 @@
                     </div>
                 </div>
 
-                {{-- Kartu 2: Metode Pengiriman --}}
+                {{-- Kartu 2: Metode Pengiriman & Pembayaran --}}
                 <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-xs" style="padding: 1.75rem;">
                     <div
                         style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 1.1rem; margin-bottom: 1.25rem; border-bottom: 1px solid #f4f4f5;">
@@ -273,6 +285,42 @@
 
                         <div id="serviceOptionsContainer" style="display: flex; flex-direction: column; gap: 0.65rem;">
                             <p class="text-xs text-zinc-400">Memuat layanan pengiriman...</p>
+                        </div>
+
+                        {{-- Opsi Pembayaran Khusus Ambil di Kampus (COD / Midtrans) --}}
+                        <div id="paymentMethodWrapper"
+                            style="padding-top: 0.85rem; border-top: 1px solid #f4f4f5; display: flex; flex-direction: column; gap: 0.55rem;">
+                            <label class="block text-xs font-semibold text-zinc-700">Metode Pembayaran (Ambil di
+                                Kampus)</label>
+
+                            <label class="payment-option-card" id="codCard">
+                                <input type="radio" name="payment_method" value="cod" id="payMethodCod"
+                                    {{ old('payment_method', 'cod') === 'cod' ? 'checked' : '' }}
+                                    style="margin-top: 0.2rem; accent-color: #059669; flex-shrink: 0;">
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 700; color: #18181b; margin: 0;">
+                                        COD / Bayar di Tempat saat Ketemuan
+                                    </p>
+                                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.15rem 0 0; line-height: 1.4;">
+                                        Bayar langsung ke penjual saat serah-terima di area kampus. Pesanan langsung masuk
+                                        antrean proses penjual.
+                                    </p>
+                                </div>
+                            </label>
+
+                            <label class="payment-option-card" id="midtransCard">
+                                <input type="radio" name="payment_method" value="midtrans" id="payMethodMidtrans"
+                                    {{ old('payment_method') === 'midtrans' ? 'checked' : '' }}
+                                    style="margin-top: 0.2rem; accent-color: #059669; flex-shrink: 0;">
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 700; color: #18181b; margin: 0;">
+                                        Bayar Online via Midtrans
+                                    </p>
+                                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.15rem 0 0; line-height: 1.4;">
+                                        Pembayaran digital (QRIS, Transfer Bank, E-Wallet) sebelum pengambilan barang.
+                                    </p>
+                                </div>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -348,7 +396,7 @@
                     <button type="submit" id="submitOrderBtn"
                         style="width: 100%; padding: 0.9rem 1.5rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.8125rem; font-weight: 700;"
                         class="bg-zinc-900 hover:bg-emerald-600 text-white transition shadow-sm cursor-pointer active:scale-[0.99]">
-                        <span>Buat Pesanan &amp; Lanjut Bayar</span>
+                        <span id="submitOrderBtnText">Buat Pesanan &amp; Lanjut Bayar</span>
                         <span>&rarr;</span>
                     </button>
                 </div>
@@ -364,6 +412,12 @@
         const citySelect = document.getElementById('citySelect');
         const cityFieldWrapper = document.getElementById('cityFieldWrapper');
         const pickupPresetWrapper = document.getElementById('pickupPresetWrapper');
+        const paymentMethodWrapper = document.getElementById('paymentMethodWrapper');
+        const payMethodCod = document.getElementById('payMethodCod');
+        const payMethodMidtrans = document.getElementById('payMethodMidtrans');
+        const codCard = document.getElementById('codCard');
+        const midtransCard = document.getElementById('midtransCard');
+        const submitOrderBtnText = document.getElementById('submitOrderBtnText');
         const step1Title = document.getElementById('step1Title');
         const step1Subtitle = document.getElementById('step1Subtitle');
         const addressDetailLabel = document.getElementById('addressDetailLabel');
@@ -391,6 +445,38 @@
                     card.style.backgroundColor = '#ffffff';
                 }
             });
+        }
+
+        function syncPaymentMethodUI(isPickup) {
+            if (!isPickup) {
+                paymentMethodWrapper.style.display = 'none';
+                payMethodMidtrans.checked = true;
+            } else {
+                paymentMethodWrapper.style.display = 'flex';
+            }
+
+            const isCodSelected = isPickup && payMethodCod.checked;
+
+            [{
+                    card: codCard,
+                    active: isCodSelected
+                },
+                {
+                    card: midtransCard,
+                    active: !isCodSelected
+                },
+            ].forEach(({
+                card,
+                active
+            }) => {
+                if (!card) return;
+                card.style.borderColor = active ? '#10b981' : '#e4e4e7';
+                card.style.backgroundColor = active ? 'rgba(236, 253, 245, 0.45)' : '#ffffff';
+            });
+
+            submitOrderBtnText.textContent = isCodSelected ?
+                'Buat Pesanan COD (Bayar di Kampus)' :
+                'Buat Pesanan & Lanjut Bayar';
         }
 
         function selectShippingService(serviceName, cost) {
@@ -425,6 +511,8 @@
                 addressDetailLabel.textContent = 'Detail Alamat Lengkap (Asrama / Kos / Jalan / Patokan)';
                 addressDetailInput.placeholder = 'Contoh: Asrama Putra Bina Tauhid Kamar 12, Jl. Raya Ciawi...';
             }
+
+            syncPaymentMethodUI(isPickup);
         }
 
         function renderPickupOptions() {
@@ -433,7 +521,7 @@
                 description: 'Ketemu langsung di area kampus sesuai kesepakatan',
                 etd: 'Sesuai kesepakatan',
                 cost: 0,
-            }, ];
+            }];
 
             container.innerHTML = services.map((srv, idx) => `
             <label class="shipping-option-card"
@@ -530,8 +618,11 @@
             });
         });
 
+        payMethodCod.addEventListener('change', () => syncPaymentMethodUI(courierSelect.value === 'pickup'));
+        payMethodMidtrans.addEventListener('change', () => syncPaymentMethodUI(courierSelect.value === 'pickup'));
         citySelect.addEventListener('change', fetchShippingCost);
         courierSelect.addEventListener('change', fetchShippingCost);
         fetchShippingCost();
     </script>
 @endsection
+s
