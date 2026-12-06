@@ -1,0 +1,242 @@
+/* === Cegah Geser Kanan-Kiri (Horizontal Overflow) di Mobile === */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* === NAVBAR RESPONSIF === */
+.mp-nav-desktop {
+    display: none;
+}
+
+.mp-nav-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+    .mp-nav-desktop {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .mp-nav-mobile,
+    #mobileNavDrawer {
+        display: none !important;
+    }
+}
+
+/* === FILTER KATEGORI & SEARCH BAR === */
+.mp-filter-bar {
+    scroll-margin-top: 6rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.mp-category-pills {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mp-category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: #3f3f46;
+    border: 1px solid #e4e4e7;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+    transition: all 0.16s ease;
+}
+
+.mp-category-pill:hover {
+    border-color: #a7f3d0;
+    background-color: #f0fdf4;
+    color: #065f46;
+}
+
+.mp-category-pill.is-active {
+    background-color: #18181b;
+    color: #ffffff;
+    border-color: #18181b;
+    font-weight: 700;
+    box-shadow: 0 4px 10px -2px rgba(24, 24, 27, 0.18);
+}
+
+.mp-category-pill.is-active:hover {
+    background-color: #18181b;
+    color: #ffffff;
+    border-color: #18181b;
+}
+
+.mp-pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1rem 0.42rem;
+    border-radius: 9999px;
+    background-color: #f4f4f5;
+    color: #71717a;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.1;
+    transition: all 0.16s ease;
+}
+
+.mp-category-pill.is-active .mp-pill-count {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #e4e4e7;
+}
+
+.mp-category-dropdown-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.mp-category-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0.75rem 2.45rem 0.75rem 1.05rem;
+    border-radius: 9999px;
+    border: 1px solid #e4e4e7;
+    background-color: #ffffff;
+    color: #18181b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mp-category-select:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.mp-category-chevron {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem !important;
+    height: 1rem !important;
+    color: #71717a;
+    pointer-events: none;
+}
+
+.mp-search-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.mp-search-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+    color: #a1a1aa;
+    pointer-events: none;
+    transition: color 0.16s ease;
+}
+
+.mp-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 2.25rem 0.65rem 2.4rem;
+    border-radius: 9999px;
+    border: 1px solid #e4e4e7;
+    background-color: #ffffff;
+    color: #18181b;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mp-search-input::placeholder {
+    color: #a1a1aa;
+}
+
+.mp-search-input:hover {
+    border-color: #d4d4d8;
+}
+
+.mp-search-input:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.mp-search-wrap:focus-within .mp-search-icon {
+    color: #059669;
+}
+
+.mp-search-clear {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 9999px;
+    border: none;
+    background-color: #f4f4f5;
+    color: #71717a;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mp-search-clear:hover {
+    background-color: #e4e4e7;
+    color: #18181b;
+}
+
+.mp-search-clear.is-visible {
+    display: inline-flex;
+}
+
+@media (min-width: 768px) {
+    .mp-filter-bar {
+        gap: 0.85rem 1.25rem;
+        margin-bottom: 1.85rem;
+    }
+
+    .mp-category-dropdown-wrap {
+        display: none;
+    }
+
+    .mp-category-pills {
+        display: flex;
+    }
+
+    .mp-search-wrap {
+        width: auto;
+        flex: 0 0 18.5rem;
+    }
+}

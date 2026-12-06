@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
-use App\Services\ShippingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +18,19 @@ class ProductController extends Controller
     private function getSellerStore(): Store
     {
         return Store::where('user_id', Auth::id())->firstOrFail();
+    }
+
+    private function deletePublicFile(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        $cleanPath = ltrim((string) preg_replace('#^/?storage/#', '', $path), '/');
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            Storage::disk('public')->delete($cleanPath);
+        }
     }
 
     public function create(): View
@@ -92,13 +104,20 @@ class ProductController extends Controller
             'weight' => ['required', 'integer', 'min:1', 'max:1000000'],
             'description' => ['required', 'string', 'min:3', 'max:5000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = $product->image;
+
+        if ($request->boolean('remove_image') && ! empty($imagePath)) {
+            $this->deletePublicFile($imagePath);
+            $imagePath = null;
+        }
+
         if ($request->hasFile('image')) {
-            if (! empty($product->image)) {
-                Storage::disk('public')->delete($product->image);
+            if (! empty($imagePath)) {
+                $this->deletePublicFile($imagePath);
             }
             $imagePath = $request->file('image')->store('products', 'public');
         }
@@ -129,10 +148,7 @@ class ProductController extends Controller
         $store = $this->getSellerStore();
         abort_if((int) $product->store_id !== (int) $store->id, 403);
 
-        if (! empty($product->image)) {
-            Storage::disk('public')->delete($product->image);
-        }
-
+        $this->deletePublicFile($product->image);
         $product->delete();
 
         return redirect()->route('seller.dashboard')

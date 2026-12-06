@@ -42,33 +42,8 @@ class StoreController extends Controller
             : null;
         $cleanAddress = strip_tags(trim($validated['address']));
 
-        // Perbarui slug hanya jika nama toko berubah
-        $slug = $store->slug;
-        if ($cleanName !== $store->name) {
-            $baseSlug = Str::slug($cleanName);
-            $slug = $baseSlug;
-            $counter = 1;
-            while (Store::where('slug', $slug)->where('id', '!=', $store->id)->exists()) {
-                $slug = "{$baseSlug}-{$counter}";
-                $counter++;
-            }
-        }
-
-        $logoPath = $store->logo;
-
-        // Hapus logo lama jika user mencentang hapus logo
-        if ($request->boolean('remove_logo') && ! empty($logoPath)) {
-            Storage::disk('public')->delete($logoPath);
-            $logoPath = null;
-        }
-
-        // Upload logo baru jika dipilih
-        if ($request->hasFile('logo')) {
-            if (! empty($logoPath)) {
-                Storage::disk('public')->delete($logoPath);
-            }
-            $logoPath = $request->file('logo')->store('stores', 'public');
-        }
+        $slug = $this->resolveUniqueSlug($cleanName, $store);
+        $logoPath = $this->resolveLogoPath($request, $store);
 
         $store->update([
             'name' => $cleanName,
@@ -81,5 +56,56 @@ class StoreController extends Controller
 
         return redirect()->route('seller.store.edit')
             ->with('success', 'Profil toko dan pengaturan pengiriman berhasil disimpan!');
+    }
+
+    private function resolveUniqueSlug(string $cleanName, Store $store): string
+    {
+        if ($cleanName === $store->name) {
+            return $store->slug;
+        }
+
+        $baseSlug = Str::slug($cleanName);
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (Store::where('slug', $slug)->where('id', '!=', $store->id)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    private function resolveLogoPath(Request $request, Store $store): ?string
+    {
+        $logoPath = $store->logo;
+
+        if ($request->boolean('remove_logo') && ! empty($logoPath)) {
+            $this->deletePublicFile($logoPath);
+            $logoPath = null;
+        }
+
+        if ($request->hasFile('logo')) {
+            if (! empty($logoPath)) {
+                $this->deletePublicFile($logoPath);
+            }
+
+            $logoPath = $request->file('logo')->store('stores', 'public');
+        }
+
+        return $logoPath;
+    }
+
+    private function deletePublicFile(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        $cleanPath = ltrim((string) preg_replace('#^/?storage/#', '', $path), '/');
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            Storage::disk('public')->delete($cleanPath);
+        }
     }
 }
