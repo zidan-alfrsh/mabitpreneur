@@ -12,16 +12,27 @@
     <div class="cart-wrap">
         {{-- Header Halaman Ringkas --}}
         <div
-            style="margin-bottom: 0.75rem; display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem;">
-            <div style="min-width: 0;">
-                <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900"
-                    style="margin: 0; line-height: 1.2;">
-                    Keranjang <span style="color: #059669;">Belanja</span>
-                </h1>
-                <p style="font-size: 0.7rem; color: #71717a; margin: 0.2rem 0 0; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-                    class="sm:text-xs">
-                    Periksa kembali jumlah produk sebelum melanjutkan ke pembayaran.
-                </p>
+            style="margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;">
+            <div style="display: flex; align-items: flex-start; gap: 0.5rem; min-width: 0;">
+                <a href="{{ route('home') }}" id="cartBackBtn" title="Kembali" aria-label="Kembali"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-top: 0.1rem; border: none; background: transparent; color: #18181b; text-decoration: none; flex-shrink: 0; border-radius: 0.45rem;"
+                    class="hover:bg-zinc-100 hover:text-emerald-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                </a>
+
+                <div style="min-width: 0;">
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900"
+                        style="margin: 0; line-height: 1.2;">
+                        Keranjang <span style="color: #059669;">Belanja</span>
+                    </h1>
+                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.2rem 0 0; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        class="sm:text-xs">
+                        Periksa kembali jumlah produk sebelum melanjutkan ke pembayaran.
+                    </p>
+                </div>
             </div>
         </div>
 
@@ -265,6 +276,16 @@
 
     <script>
         (function() {
+            const cartBackBtn = document.getElementById('cartBackBtn');
+            if (cartBackBtn) {
+                cartBackBtn.addEventListener('click', (e) => {
+                    if (window.history.length > 1) {
+                        e.preventDefault();
+                        window.history.back();
+                    }
+                });
+            }
+
             const selectAllGlobal = document.getElementById('selectAllGlobal');
             const storeCards = Array.from(document.querySelectorAll('[data-store-card]'));
             const totalDisplay = document.getElementById('selectedTotalDisplay');

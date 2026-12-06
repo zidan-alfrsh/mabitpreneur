@@ -422,38 +422,20 @@
 
     <div class="checkout-wrapper">
         {{-- Header & Navigasi --}}
-        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.65rem; margin-bottom: 0.95rem;"
-            class="sm:items-end sm:gap-4 sm:mb-7">
-            <div style="min-width: 0;">
-                <a href="{{ route('cart.index') }}"
-                    style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.7rem; font-weight: 600; color: #71717a; text-decoration: none; margin-bottom: 0.35rem;"
-                    class="sm:text-xs sm:mb-2.5">
-                    <span>&larr;</span>
-                    <span>Kembali ke Keranjang</span>
-                </a>
-                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-zinc-900"
-                    style="margin: 0; line-height: 1.2;">
-                    Checkout <span style="color: #059669;">Pesanan</span>
-                </h1>
-                <div style="margin-top: 0.45rem; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.28rem 0.7rem; border-radius: 9999px; background: #ffffff; border: 1px solid #e4e4e7; font-size: 0.6875rem; color: #52525b; max-width: 100%;"
-                    class="sm:text-xs sm:px-3.5 sm:py-1.5">
-                    <span
-                        style="width: 0.42rem; height: 0.42rem; border-radius: 9999px; background-color: #10b981; flex-shrink: 0;"></span>
-                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        Toko penjual: <strong style="color: #18181b;">{{ $store->name }}</strong>
-                    </span>
-                </div>
-            </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            <a href="{{ route('cart.index') }}" title="Kembali ke Keranjang" aria-label="Kembali ke Keranjang"
+                style="display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border: none; background: transparent; color: #18181b; text-decoration: none; flex-shrink: 0; border-radius: 0.45rem;"
+                class="hover:bg-zinc-100 hover:text-emerald-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+            </a>
 
-            {{-- Indikator Tahap --}}
-            <div style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.6875rem; font-weight: 600; flex-shrink: 0;"
-                class="sm:text-xs sm:gap-2">
-                <span style="padding: 0.3rem 0.7rem; border-radius: 9999px; background-color: #18181b; color: #ffffff;"
-                    class="sm:px-3.5 sm:py-1.5">Pengiriman</span>
-                <span style="color: #d4d4d8;">&rarr;</span>
-                <span style="padding: 0.3rem 0.7rem; border-radius: 9999px; background-color: #f4f4f5; color: #71717a;"
-                    class="sm:px-3.5 sm:py-1.5">Pembayaran</span>
-            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-900"
+                style="margin: 0; line-height: 1.2;">
+                Checkout <span style="color: #059669;">Pesanan</span>
+            </h1>
         </div>
 
         @if ($errors->any())

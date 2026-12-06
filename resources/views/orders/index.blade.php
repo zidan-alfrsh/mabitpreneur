@@ -218,21 +218,27 @@
     <div class="orders-wrap">
         {{-- Header --}}
         <div class="orders-header">
-            <div style="min-width: 0;">
-                <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900"
-                    style="margin: 0; line-height: 1.2;">
-                    Pesanan <span style="color: #059669;">Saya</span>
-                </h1>
-                <p style="font-size: 0.7rem; color: #71717a; margin: 0.18rem 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-                    class="sm:text-xs">
-                    Pantau status pesanan, pengiriman, dan rincian tagihanmu.
-                </p>
-            </div>
+            <div style="display: flex; align-items: flex-start; gap: 0.5rem; min-width: 0;">
+                <a href="{{ route('home') }}" id="ordersBackBtn" title="Kembali" aria-label="Kembali"
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-top: 0.1rem; border: none; background: transparent; color: #18181b; text-decoration: none; flex-shrink: 0; border-radius: 0.45rem;"
+                    class="hover:bg-zinc-100 hover:text-emerald-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                </a>
 
-            <span
-                style="display: inline-flex; align-items: center; font-size: 0.6875rem; font-weight: 700; color: #047857; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.28rem 0.65rem; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;">
-                {{ $ordersCollection->count() }} Pesanan
-            </span>
+                <div style="min-width: 0;">
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-zinc-900"
+                        style="margin: 0; line-height: 1.2;">
+                        Pesanan <span style="color: #059669;">Saya</span>
+                    </h1>
+                    <p style="font-size: 0.7rem; color: #71717a; margin: 0.18rem 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        class="sm:text-xs">
+                        Pantau status pesanan, pengiriman, dan rincian tagihanmu.
+                    </p>
+                </div>
+            </div>
         </div>
 
         @if ($ordersCollection->isEmpty())
@@ -396,6 +402,16 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const ordersBackBtn = document.getElementById('ordersBackBtn');
+            if (ordersBackBtn) {
+                ordersBackBtn.addEventListener('click', (e) => {
+                    if (window.history.length > 1) {
+                        e.preventDefault();
+                        window.history.back();
+                    }
+                });
+            }
+
             const tabs = document.querySelectorAll('.order-tab-btn');
             const cards = document.querySelectorAll('[data-order-tab]');
             const emptyState = document.getElementById('emptyTabState');

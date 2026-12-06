@@ -168,47 +168,21 @@
                     </div>
                 </div>
 
-                {{-- Harga di Kiri & Tombol + di Kanan --}}
+                {{-- Harga di Kiri --}}
                 <div
                     class="px-3 py-2.5 sm:px-6 sm:py-4 bg-zinc-50/70 border-t border-zinc-100 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <span
-                            class="block text-[10px] sm:text-[11px] text-zinc-400 font-medium leading-none mb-0.5">Harga</span>
-                        <span class="font-extrabold text-zinc-900 text-[11px] sm:text-lg block truncate leading-tight">Rp
-                            {{ number_format($product->price, 0, ',', '.') }}</span>
+                        <span class="font-extrabold text-emerald-600 text-base sm:text-2xl block truncate leading-tight">
+                            Rp {{ number_format($product->price, 0, ',', '.') }}
+                        </span>
                     </div>
 
                     @auth
-                        @if (auth()->user()->isCustomer())
-                            @if ($product->stock > 0)
-                                <form action="{{ route('cart.store', $product) }}" method="POST"
-                                    class="add-to-cart-form shrink-0">
-                                    @csrf
-                                    <button type="submit" aria-label="Tambah ke keranjang"
-                                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition shadow-xs cursor-pointer active:scale-95"
-                                        style="line-height: 0;">
-                                        <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor"
-                                            stroke-width="2.5" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                        </svg>
-                                    </button>
-                                </form>
-                            @else
-                                <span
-                                    class="px-2 py-1 rounded-full bg-zinc-200 text-zinc-500 text-[10px] font-semibold shrink-0">
-                                    Habis
-                                </span>
-                            @endif
+                        @if (auth()->user()->isCustomer() && $product->stock <= 0)
+                            <span class="px-2 py-1 rounded-full bg-zinc-200 text-zinc-500 text-[10px] font-semibold shrink-0">
+                                Habis
+                            </span>
                         @endif
-                    @else
-                        <a href="{{ route('login') }}" aria-label="Beli sekarang"
-                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white flex items-center justify-center transition shrink-0"
-                            style="line-height: 0;">
-                            <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" stroke-width="2.5"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
-                        </a>
                     @endauth
                 </div>
             </div>
