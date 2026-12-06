@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\RajaOngkirService;
 use App\Services\ShippingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,7 @@ class CheckoutController extends Controller
     {
         $items = Cart::with('product')
             ->where('user_id', Auth::id())
-            ->whereHas('product', fn ($q) => $q->where('store_id', $store->id)->where('is_active', true))
+            ->whereHas('product', fn($q) => $q->where('store_id', $store->id)->where('is_active', true))
             ->get();
 
         if ($items->isEmpty()) {
@@ -30,30 +31,45 @@ class CheckoutController extends Controller
                 ->with('error', 'Tidak ada produk aktif dari toko tersebut di keranjang.');
         }
 
-        $subtotal = $items->sum(fn ($item) => $item->product->price * $item->quantity);
-        $totalWeight = max(1, $items->sum(fn ($item) => $item->product->weight * $item->quantity));
+        $subtotal = $items->sum(fn($item) => $item->product->price * $item->quantity);
+        $totalWeight = max(1, $items->sum(fn($item) => $item->product->weight * $item->quantity));
         $cities = $shippingService->getCities();
 
         return view('checkout.show', compact('store', 'items', 'subtotal', 'totalWeight', 'cities'));
     }
 
-    public function shippingCost(Request $request, ShippingService $shippingService): JsonResponse
-    {
+    public function shippingCost(
+        Request $request,
+        ShippingService $shippingService,
+        RajaOngkirService $rajaOngkirService
+    ): JsonResponse {
         $validated = $request->validate([
             'store_id' => ['required', 'exists:stores,id'],
             'destination_city_id' => ['required', 'integer'],
-            'courier' => ['required', 'string', 'in:pickup,jne,pos,tiki'],
+            'courier' => ['required', 'string', 'in:pickup,jne,pos,tiki,jnt,sicepat,anteraja'],
             'weight' => ['required', 'integer', 'min:1'],
         ]);
 
         $store = Store::findOrFail($validated['store_id']);
-        $originCityId = $store->city_id ?? 79; // Default Kabupaten Bogor
+        $originId = (string) ($store->city_id ?? $rajaOngkirService->getDefaultOrigin() ?? '79');
+        $destinationId = (string) $validated['destination_city_id'];
+        $weight = (int) $validated['weight'];
+        $courier = strtolower($validated['courier']);
+
+        if ($courier !== 'pickup' && $rajaOngkirService->isConfigured()) {
+            $apiResponse = $rajaOngkirService->getCost($originId, $destinationId, $weight, $courier);
+            $parsedServices = $this->extractServicesFromRajaOngkir($apiResponse);
+
+            if (! empty($parsedServices)) {
+                return response()->json(['services' => $parsedServices]);
+            }
+        }
 
         $services = $shippingService->calculateCost(
-            $originCityId,
+            (int) $originId,
             (int) $validated['destination_city_id'],
-            (int) $validated['weight'],
-            $validated['courier']
+            $weight,
+            $courier
         );
 
         return response()->json(['services' => $services]);
@@ -73,7 +89,7 @@ class CheckoutController extends Controller
 
         $cartItems = Cart::with('product')
             ->where('user_id', Auth::id())
-            ->whereHas('product', fn ($q) => $q->where('store_id', $store->id)->where('is_active', true))
+            ->whereHas('product', fn($q) => $q->where('store_id', $store->id)->where('is_active', true))
             ->get();
 
         if ($cartItems->isEmpty()) {
@@ -133,5 +149,64 @@ class CheckoutController extends Controller
         } catch (\RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Normalisasi respons API RajaOngkir ke format layanan yang diharapkan frontend checkout.
+     */
+    private function extractServicesFromRajaOngkir(?array $payload): array
+    {
+        if (! is_array($payload)) {
+            return [];
+        }
+
+        $services = [];
+
+        // Format klasik RajaOngkir: rajaongkir.results[0].costs[]
+        $legacyCosts = data_get($payload, 'rajaongkir.results.0.costs', []);
+        if (is_array($legacyCosts) && ! empty($legacyCosts)) {
+            foreach ($legacyCosts as $costItem) {
+                $firstCost = data_get($costItem, 'cost.0');
+                if (! is_array($firstCost) || ! isset($firstCost['value'])) {
+                    continue;
+                }
+
+                $etd = (string) ($firstCost['etd'] ?? '');
+                $etdText = $etd !== '' ? " ({$etd} hari)" : '';
+
+                $services[] = [
+                    'service' => (string) ($costItem['service'] ?? 'REG'),
+                    'description' => (string) ($costItem['description'] ?? 'Layanan Reguler') . $etdText,
+                    'cost' => (int) $firstCost['value'],
+                    'etd' => $etd,
+                ];
+            }
+
+            return $services;
+        }
+
+        // Format respons data/list bila endpoint mengembalikan array layanan langsung
+        $listItems = data_get($payload, 'data', []);
+        if (is_array($listItems) && ! empty($listItems)) {
+            foreach ($listItems as $item) {
+                $costValue = $item['cost'] ?? $item['shipping_cost'] ?? $item['price'] ?? null;
+                if (! is_numeric($costValue)) {
+                    continue;
+                }
+
+                $serviceCode = (string) ($item['service'] ?? $item['service_name'] ?? $item['name'] ?? 'REG');
+                $etd = (string) ($item['etd'] ?? '');
+                $desc = (string) ($item['description'] ?? $serviceCode) . ($etd !== '' ? " ({$etd} hari)" : '');
+
+                $services[] = [
+                    'service' => $serviceCode,
+                    'description' => $desc,
+                    'cost' => (int) $costValue,
+                    'etd' => $etd,
+                ];
+            }
+        }
+
+        return $services;
     }
 }

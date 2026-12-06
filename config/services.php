@@ -41,4 +41,11 @@ return [
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
+        'header_name' => env('RAJAONGKIR_HEADER_NAME', 'key'),
+        'origin_id' => env('RAJAONGKIR_ORIGIN_ID', '79'),
+    ],
+
 ];
