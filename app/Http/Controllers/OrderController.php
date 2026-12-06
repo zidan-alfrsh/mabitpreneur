@@ -30,7 +30,11 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        abort_if($order->user_id !== Auth::id(), 403);
+        $order->loadMissing('store');
+        $isBuyer = (int) $order->user_id === (int) Auth::id();
+        $isSeller = $order->store && (int) $order->store->user_id === (int) Auth::id();
+
+        abort_unless($isBuyer || $isSeller, 403);
 
         if ($order->payment_status !== 'paid' && $order->order_status !== 'cancelled') {
             $this->syncMidtransStatus($order);
@@ -44,7 +48,7 @@ class OrderController extends Controller
 
     public function cancel(Request $request, Order $order)
     {
-        abort_if($order->user_id !== Auth::id(), 403);
+        abort_if((int) $order->user_id !== (int) Auth::id(), 403);
 
         if ($order->order_status !== 'pending') {
             return back()->with('error', 'Pesanan hanya dapat dibatalkan saat masih berstatus Menunggu Konfirmasi.');
@@ -71,6 +75,34 @@ class OrderController extends Controller
         return redirect()
             ->route('orders.show', $order)
             ->with('success', 'Pesanan ' . $order->invoice_number . ' berhasil dibatalkan dan stok produk telah dikembalikan.');
+    }
+
+    public function complete(Request $request, Order $order)
+    {
+        $order->loadMissing('store');
+        $isBuyer = (int) $order->user_id === (int) Auth::id();
+        $isSeller = $order->store && (int) $order->store->user_id === (int) Auth::id();
+
+        abort_unless($isBuyer || $isSeller, 403);
+
+        if ($order->order_status === 'cancelled') {
+            return back()->with('error', 'Pesanan yang dibatalkan tidak dapat ditandai selesai.');
+        }
+
+        if ($order->order_status === 'completed') {
+            return back()->with('info', 'Pesanan ini sudah berstatus selesai.');
+        }
+
+        $extraAttributes = [];
+        if (Schema::hasColumn('orders', 'completed_at')) {
+            $extraAttributes['completed_at'] = now();
+        }
+
+        $order->update(array_merge([
+            'order_status' => 'completed',
+        ], $extraAttributes));
+
+        return back()->with('success', 'Pesanan ' . $order->invoice_number . ' telah ditandai selesai / diterima.');
     }
 
     private function syncMidtransStatus(Order $order): void

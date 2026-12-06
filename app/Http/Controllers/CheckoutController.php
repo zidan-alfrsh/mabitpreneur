@@ -80,7 +80,7 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'recipient_name' => ['required', 'string', 'max:120'],
             'recipient_phone' => ['required', 'string', 'max:30'],
-            'destination_city_name' => ['required', 'string', 'max:100'],
+            'destination_city_name' => ['required_unless:courier,pickup', 'nullable', 'string', 'max:100'],
             'address_detail' => ['required', 'string', 'max:500'],
             'courier' => ['required', 'string', 'in:pickup,jne,pos,tiki'],
             'shipping_service' => ['required', 'string', 'max:120'],
@@ -110,10 +110,13 @@ class CheckoutController extends Controller
                     $totalPrice += $product->price * $item->quantity;
                 }
 
-                $shippingCost = (float) $validated['shipping_cost'];
+                $isPickup = $validated['courier'] === 'pickup';
+                $shippingCost = $isPickup ? 0 : (float) $validated['shipping_cost'];
                 $grandTotal = $totalPrice + $shippingCost;
 
-                $fullAddress = "{$validated['recipient_name']} ({$validated['recipient_phone']}) — {$validated['address_detail']}, {$validated['destination_city_name']}";
+                $fullAddress = $isPickup
+                    ? "{$validated['recipient_name']} ({$validated['recipient_phone']}) — [AMBIL DI KAMPUS] {$validated['address_detail']}"
+                    : "{$validated['recipient_name']} ({$validated['recipient_phone']}) — {$validated['address_detail']}, {$validated['destination_city_name']}";
 
                 $order = Order::create([
                     'user_id' => Auth::id(),

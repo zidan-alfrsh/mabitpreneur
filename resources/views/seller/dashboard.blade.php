@@ -6,30 +6,32 @@
     @php
         $sellerOrdersCollection = collect($store->orders);
 
-        $sellerOrderFilterTabs = [
+        $sellerOrderFilterOptions = [
             'all' => [
                 'label' => 'Semua Pesanan',
-                'filter' => fn ($o) => true,
+                'count' => $sellerOrdersCollection->count(),
             ],
             'pending' => [
                 'label' => 'Menunggu Konfirmasi',
-                'filter' => fn ($o) => $o->order_status === 'pending',
+                'count' => $sellerOrdersCollection->where('order_status', 'pending')->count(),
             ],
             'processing' => [
                 'label' => 'Perlu Dikirim',
-                'filter' => fn ($o) => $o->order_status === 'processing',
+                'count' => $sellerOrdersCollection->where('order_status', 'processing')->count(),
             ],
             'shipped' => [
                 'label' => 'Pesanan Keluar / Dikirim',
-                'filter' => fn ($o) => $o->order_status === 'shipped',
+                'count' => $sellerOrdersCollection->where('order_status', 'shipped')->count(),
             ],
             'completed' => [
                 'label' => 'Pesanan Diterima',
-                'filter' => fn ($o) => $o->order_status === 'completed',
+                'count' => $sellerOrdersCollection->where('order_status', 'completed')->count(),
             ],
             'cancelled' => [
                 'label' => 'Dibatalkan',
-                'filter' => fn ($o) => in_array($o->order_status, ['cancelled', 'canceled', 'expired', 'failed'], true),
+                'count' => $sellerOrdersCollection
+                    ->whereIn('order_status', ['cancelled', 'canceled', 'expired', 'failed'])
+                    ->count(),
             ],
         ];
 
@@ -40,6 +42,21 @@
             'completed' => 'Pesanan Diterima',
             'cancelled' => 'Dibatalkan',
         ];
+
+        $sellerReviewsCollection = $sellerOrdersCollection
+            ->flatMap(function ($ord) {
+                return collect($ord->reviews ?? [])->map(function ($rev) use ($ord) {
+                    $rev->order_invoice = $ord->invoice_number;
+                    $rev->order_buyer_name = $rev->user->name ?? ($ord->user->name ?? 'Pembeli');
+                    $rev->order_product_name = $rev->product->name ?? 'Produk';
+                    return $rev;
+                });
+            })
+            ->sortByDesc(fn($rev) => $rev->created_at)
+            ->values();
+
+        $sellerReviewsCount = $sellerReviewsCollection->count();
+        $sellerAvgRating = $sellerReviewsCount > 0 ? round((float) $sellerReviewsCollection->avg('rating'), 1) : 0;
     @endphp
 
     <style>
@@ -80,7 +97,7 @@
             display: inline-flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
             padding: 0.35rem;
             border-radius: 9999px;
             background-color: #f4f4f5;
@@ -92,7 +109,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.6rem 1.25rem;
+            padding: 0.6rem 1.2rem;
             border-radius: 9999px;
             border: none;
             font-size: 0.8125rem;
@@ -116,56 +133,64 @@
             color: #18181b;
         }
 
-        .seller-order-subtabs {
+        .seller-filter-toolbar {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.45rem;
-            padding: 0.45rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.9rem 1.75rem;
             background-color: #fafafa;
-            border: 1px solid #e4e4e7;
-            border-radius: 1.25rem;
-            margin-bottom: 1.25rem;
+            border-bottom: 1px solid #f4f4f5;
         }
 
-        .seller-order-subtab-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.48rem 0.85rem;
-            border-radius: 9999px;
-            border: none;
-            background: transparent;
-            color: #52525b;
-            font-size: 0.75rem;
+        .seller-filter-select {
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.75rem;
+            border: 1px solid #d4d4d8;
+            background-color: #ffffff;
+            color: #18181b;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
         }
 
-        .seller-order-subtab-btn:hover {
-            background-color: #f4f4f5;
+        .seller-filter-select:focus {
+            outline: none;
+            border-color: #059669;
+        }
+
+        .seller-quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .seller-quick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid #e4e4e7;
+            background-color: #ffffff;
+            color: #52525b;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .seller-quick-chip:hover {
+            border-color: #a1a1aa;
             color: #18181b;
         }
 
-        .seller-order-subtab-btn.is-active {
-            background-color: #18181b;
-            color: #ffffff;
-            box-shadow: 0 3px 8px -3px rgba(24, 24, 27, 0.35);
-        }
-
-        .seller-order-subtab-count {
-            padding: 0.08rem 0.45rem;
-            border-radius: 9999px;
-            font-size: 0.68rem;
-            font-weight: 800;
-            background-color: #e4e4e7;
-            color: #27272a;
-        }
-
-        .seller-order-subtab-btn.is-active .seller-order-subtab-count {
-            background-color: #10b981;
-            color: #ffffff;
+        .seller-quick-chip.is-active {
+            border-color: #059669;
+            background-color: #ecfdf5;
+            color: #047857;
+            font-weight: 700;
         }
     </style>
 
@@ -235,27 +260,33 @@
                 </span>
             </button>
 
-            <button type="button" onclick="switchSellerTab('products')" class="seller-stat-card">
-                <span style="display: block; font-size: 0.75rem; font-weight: 600; color: #71717a;">Produk Aktif</span>
-                <span
-                    style="display: block; font-size: 1.85rem; font-weight: 800; color: #059669; margin-top: 0.45rem; line-height: 1;">
-                    {{ $store->products->where('is_active', true)->count() }}
-                </span>
-            </button>
-
             <button type="button" onclick="switchSellerTab('orders')" class="seller-stat-card">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                     <span style="font-size: 0.75rem; font-weight: 600; color: #71717a;">Pesanan Masuk</span>
-                    <span style="font-size: 0.7rem; font-weight: 700; color: #059669;">Buka tab &rarr;</span>
+                    <span style="font-size: 0.7rem; font-weight: 700; color: #059669;">Lihat &rarr;</span>
                 </div>
                 <span
                     style="display: block; font-size: 1.85rem; font-weight: 800; color: #18181b; margin-top: 0.45rem; line-height: 1;">
                     {{ $store->orders->count() }}
                 </span>
             </button>
+
+            <button type="button" onclick="switchSellerTab('reviews')" class="seller-stat-card">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: #71717a;">Rating &amp; Ulasan</span>
+                    <span style="font-size: 0.7rem; font-weight: 700; color: #d97706;">{{ $sellerReviewsCount }}
+                        ulasan</span>
+                </div>
+                <div style="display: flex; align-items: baseline; gap: 0.45rem; margin-top: 0.45rem;">
+                    <span style="font-size: 1.85rem; font-weight: 800; color: #18181b; line-height: 1;">
+                        {{ $sellerReviewsCount > 0 ? number_format($sellerAvgRating, 1) : '0.0' }}
+                    </span>
+                    <span style="color: #f59e0b; font-size: 1rem;">&#9733;</span>
+                </div>
+            </button>
         </div>
 
-        {{-- Bar Navigasi Tab Utama --}}
+        {{-- Bar Navigasi Tab Utama (Tanpa Sub-Tab Bertumpuk di Dalamnya) --}}
         <div class="seller-tabs-bar" id="sellerTabsBar" role="tablist">
             <button type="button" id="tabBtnProducts" role="tab" aria-selected="true"
                 onclick="switchSellerTab('products')" class="seller-tab-btn is-active">
@@ -272,6 +303,15 @@
                 <span
                     style="padding: 0.1rem 0.5rem; border-radius: 9999px; background-color: #e4e4e7; color: #18181b; font-size: 0.7rem;">
                     {{ $store->orders->count() }}
+                </span>
+            </button>
+
+            <button type="button" id="tabBtnReviews" role="tab" aria-selected="false"
+                onclick="switchSellerTab('reviews')" class="seller-tab-btn">
+                <span>Ulasan Pembeli</span>
+                <span
+                    style="padding: 0.1rem 0.5rem; border-radius: 9999px; background-color: #fef3c7; color: #b45309; font-size: 0.7rem;">
+                    {{ $sellerReviewsCount }}
                 </span>
             </button>
         </div>
@@ -356,11 +396,11 @@
         <div id="tabPanelOrders" role="tabpanel"
             style="display: none; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.03);">
             <div
-                style="padding: 1.5rem 1.75rem; border-bottom: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                style="padding: 1.4rem 1.75rem; border-bottom: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
                 <div>
                     <h2 style="font-size: 1.05rem; font-weight: 800; color: #18181b; margin: 0;">Pesanan Masuk</h2>
                     <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
-                        Kelola pesanan pembeli berdasarkan status konfirmasi, pengiriman, penerimaan, maupun pembatalan.
+                        Kelola pesanan pembeli, input resi/catatan, dan pantau ulasan setelah pesanan diterima.
                     </p>
                 </div>
                 <span
@@ -374,24 +414,28 @@
                     Belum ada pesanan masuk ke toko Anda.
                 </div>
             @else
-                <div style="padding: 1.25rem 1.75rem 0;">
-                    {{-- Sub-Tab Filter Status Pesanan Toko --}}
-                    <div class="seller-order-subtabs" role="tablist" aria-label="Filter Status Pesanan Toko">
-                        @foreach ($sellerOrderFilterTabs as $subKey => $subInfo)
-                            @php
-                                $subCount = $subKey === 'all'
-                                    ? $sellerOrdersCollection->count()
-                                    : $sellerOrdersCollection->filter($subInfo['filter'])->count();
-                            @endphp
-                            <button type="button"
-                                    role="tab"
-                                    data-seller-order-filter="{{ $subKey }}"
-                                    aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                    class="seller-order-subtab-btn {{ $loop->first ? 'is-active' : '' }}">
-                                <span>{{ $subInfo['label'] }}</span>
-                                <span class="seller-order-subtab-count">{{ $subCount }}</span>
+                {{-- Filter Bar Ringan (Bukan Tab di Dalam Tab) --}}
+                <div class="seller-filter-toolbar">
+                    <div class="seller-quick-chips" role="group" aria-label="Filter cepat status pesanan">
+                        @foreach ($sellerOrderFilterOptions as $key => $opt)
+                            <button type="button" data-order-status-filter="{{ $key }}"
+                                class="seller-quick-chip {{ $key === 'all' ? 'is-active' : '' }}">
+                                <span>{{ $opt['label'] }}</span>
+                                <span>({{ $opt['count'] }})</span>
                             </button>
                         @endforeach
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <label for="sellerOrderStatusSelect"
+                            style="font-size: 0.72rem; font-weight: 700; color: #71717a;">
+                            Status:
+                        </label>
+                        <select id="sellerOrderStatusSelect" class="seller-filter-select">
+                            @foreach ($sellerOrderFilterOptions as $key => $opt)
+                                <option value="{{ $key }}">{{ $opt['label'] }} ({{ $opt['count'] }})</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
@@ -403,7 +447,8 @@
                                 $order->order_status === 'processing' => 'processing',
                                 $order->order_status === 'shipped' => 'shipped',
                                 $order->order_status === 'completed' => 'completed',
-                                in_array($order->order_status, ['cancelled', 'canceled', 'expired', 'failed'], true) => 'cancelled',
+                                in_array($order->order_status, ['cancelled', 'canceled', 'expired', 'failed'], true)
+                                    => 'cancelled',
                                 default => 'pending',
                             };
                         @endphp
@@ -474,6 +519,7 @@
                             {{-- Form Update Resi & Kirim Pesanan --}}
                             @if ($order->payment_status === 'paid' && in_array($order->order_status, ['processing', 'shipped']))
                                 <form action="{{ route('seller.orders.update-status', $order) }}" method="POST"
+                                    onsubmit="sessionStorage.setItem('mabit_seller_active_tab', 'orders');"
                                     style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
                                     @csrf
                                     @method('PATCH')
@@ -493,7 +539,7 @@
                                 </p>
                             @endif
 
-                            {{-- Ulasan Pembeli (Muncul Jika Pembeli Sudah Memberi Rating) --}}
+                            {{-- Ulasan Pembeli untuk Pesanan Ini --}}
                             @if ($order->reviews->isNotEmpty())
                                 <div
                                     style="margin-top: 0.95rem; padding: 0.95rem 1.15rem; border-radius: 1rem; background-color: #fffbeb; border: 1px solid #fde68a;">
@@ -530,75 +576,209 @@
                     @endforeach
                 </div>
 
-                {{-- Empty State Sub-Tab Pesanan Toko --}}
-                <div id="sellerEmptyOrderFilter"
-                    style="display: none; padding: 2.5rem 1.5rem; text-align: center;">
+                {{-- Empty State Filter Pesanan Toko --}}
+                <div id="sellerEmptyOrderFilter" style="display: none; padding: 2.5rem 1.5rem; text-align: center;">
                     <p style="font-size: 0.875rem; font-weight: 700; color: #18181b; margin: 0 0 0.3rem;">
                         Tidak ada pesanan pada status ini
                     </p>
                     <p style="font-size: 0.75rem; color: #71717a; margin: 0;">
-                        Pilih tab status lainnya untuk melihat pesanan toko.
+                        Pilih status lainnya untuk melihat pesanan masuk ke toko.
                     </p>
+                </div>
+            @endif
+        </div>
+
+        {{-- Tab 3: Ulasan Pembeli --}}
+        <div id="tabPanelReviews" role="tabpanel"
+            style="display: none; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.03);">
+            <div
+                style="padding: 1.4rem 1.75rem; border-bottom: 1px solid #f4f4f5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                <div>
+                    <h2 style="font-size: 1.05rem; font-weight: 800; color: #18181b; margin: 0;">Ulasan Pembeli</h2>
+                    <p style="font-size: 0.75rem; color: #71717a; margin: 0.2rem 0 0;">
+                        Masukan dan rating bintang dari pembeli yang sudah menyelesaikan pesanan.
+                    </p>
+                </div>
+                @if ($sellerReviewsCount > 0)
+                    <span
+                        style="padding: 0.35rem 0.85rem; border-radius: 9999px; background-color: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.75rem; font-weight: 800;">
+                        &#9733; {{ number_format($sellerAvgRating, 1) }} / 5.0 ({{ $sellerReviewsCount }} ulasan)
+                    </span>
+                @else
+                    <span
+                        style="padding: 0.35rem 0.85rem; border-radius: 9999px; background-color: #f4f4f5; color: #71717a; font-size: 0.75rem; font-weight: 700;">
+                        0 Ulasan
+                    </span>
+                @endif
+            </div>
+
+            @if ($sellerReviewsCollection->isEmpty())
+                <div style="padding: 3rem 1.5rem; text-align: center; font-size: 0.8125rem; color: #71717a;">
+                    Belum ada ulasan dari pembeli. Ulasan akan muncul setelah pembeli menyelesaikan pesanan dan memberi
+                    rating.
+                </div>
+            @else
+                <div>
+                    @foreach ($sellerReviewsCollection as $review)
+                        <div
+                            style="padding: 1.3rem 1.75rem; {{ !$loop->last ? 'border-bottom: 1px solid #f4f4f5;' : '' }}">
+                            <div
+                                style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 0.85rem; font-weight: 800; color: #18181b;">
+                                        {{ $review->order_buyer_name }}
+                                    </span>
+                                    <span style="color: #d4d4d8;">&bull;</span>
+                                    <span style="font-size: 0.75rem; font-weight: 700; color: #047857;">
+                                        {{ $review->order_product_name }}
+                                    </span>
+                                    @if ($review->order_invoice)
+                                        <span style="font-size: 0.7rem; color: #a1a1aa;">
+                                            ({{ $review->order_invoice }})
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                                    <span style="color: #f59e0b; font-size: 0.9rem;">
+                                        @for ($s = 1; $s <= 5; $s++)
+                                            {{ $s <= $review->rating ? '★' : '☆' }}
+                                        @endfor
+                                    </span>
+                                    <span style="font-size: 0.75rem; font-weight: 800; color: #18181b;">
+                                        {{ $review->rating }}/5
+                                    </span>
+                                </div>
+                            </div>
+
+                            @if ($review->comment)
+                                <p style="margin: 0.45rem 0 0; font-size: 0.8rem; color: #3f3f46; line-height: 1.5;">
+                                    &ldquo;{{ $review->comment }}&rdquo;
+                                </p>
+                            @endif
+
+                            @if ($review->created_at)
+                                <p style="margin: 0.35rem 0 0; font-size: 0.7rem; color: #a1a1aa;">
+                                    {{ $review->created_at->format('d M Y, H:i') }}
+                                </p>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             @endif
         </div>
     </div>
 
     <script>
-        function switchSellerTab(tabName) {
-            const isOrders = tabName === 'orders';
-            const btnProducts = document.getElementById('tabBtnProducts');
-            const btnOrders = document.getElementById('tabBtnOrders');
-            const panelProducts = document.getElementById('tabPanelProducts');
-            const panelOrders = document.getElementById('tabPanelOrders');
+        const SELLER_TAB_STORAGE_KEY = 'mabit_seller_active_tab';
 
-            btnProducts.classList.toggle('is-active', !isOrders);
-            btnOrders.classList.toggle('is-active', isOrders);
-            btnProducts.setAttribute('aria-selected', String(!isOrders));
-            btnOrders.setAttribute('aria-selected', String(isOrders));
+        function switchSellerTab(tabName, updateHash = true) {
+            const validTabs = ['products', 'orders', 'reviews'];
+            const activeTab = validTabs.includes(tabName) ? tabName : 'products';
 
-            panelProducts.style.display = isOrders ? 'none' : 'block';
-            panelOrders.style.display = isOrders ? 'block' : 'none';
+            const tabs = {
+                products: {
+                    btn: document.getElementById('tabBtnProducts'),
+                    panel: document.getElementById('tabPanelProducts'),
+                },
+                orders: {
+                    btn: document.getElementById('tabBtnOrders'),
+                    panel: document.getElementById('tabPanelOrders'),
+                },
+                reviews: {
+                    btn: document.getElementById('tabBtnReviews'),
+                    panel: document.getElementById('tabPanelReviews'),
+                },
+            };
 
-            if (window.location.hash !== (isOrders ? '#orders' : '#products')) {
-                history.replaceState(null, '', isOrders ? '#orders' : '#products');
+            validTabs.forEach((key) => {
+                const isSelected = key === activeTab;
+                if (tabs[key].btn) {
+                    tabs[key].btn.classList.toggle('is-active', isSelected);
+                    tabs[key].btn.setAttribute('aria-selected', String(isSelected));
+                }
+                if (tabs[key].panel) {
+                    tabs[key].panel.style.display = isSelected ? 'block' : 'none';
+                }
+            });
+
+            try {
+                sessionStorage.setItem(SELLER_TAB_STORAGE_KEY, activeTab);
+            } catch (e) {}
+
+            if (updateHash) {
+                const targetHash = '#' + activeTab;
+                if (window.location.hash !== targetHash) {
+                    history.replaceState(null, '', targetHash);
+                }
+            }
+        }
+
+        function applyOrderFilter(targetFilter) {
+            const chips = document.querySelectorAll('[data-order-status-filter]');
+            const select = document.getElementById('sellerOrderStatusSelect');
+            const orderCards = document.querySelectorAll('[data-seller-order-card]');
+            const emptyFilter = document.getElementById('sellerEmptyOrderFilter');
+
+            chips.forEach((chip) => {
+                chip.classList.toggle('is-active', chip.dataset.orderStatusFilter === targetFilter);
+            });
+
+            if (select && select.value !== targetFilter) {
+                select.value = targetFilter;
+            }
+
+            let visible = 0;
+            orderCards.forEach((card) => {
+                const match = targetFilter === 'all' || card.dataset.sellerOrderCard === targetFilter;
+                card.style.display = match ? 'block' : 'none';
+                if (match) visible++;
+            });
+
+            if (emptyFilter) {
+                emptyFilter.style.display = visible === 0 ? 'block' : 'none';
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            let initialTab = 'products';
+            try {
+                const savedTab = sessionStorage.getItem(SELLER_TAB_STORAGE_KEY);
+                if (['products', 'orders', 'reviews'].includes(savedTab)) {
+                    initialTab = savedTab;
+                }
+            } catch (e) {}
+
             if (window.location.hash === '#orders' || window.location.hash === '#pesanan-masuk') {
-                switchSellerTab('orders');
+                initialTab = 'orders';
+            } else if (window.location.hash === '#reviews' || window.location.hash === '#ulasan') {
+                initialTab = 'reviews';
+            } else if (window.location.hash === '#products') {
+                initialTab = 'products';
             }
 
-            const subTabs = document.querySelectorAll('.seller-order-subtab-btn');
-            const orderCards = document.querySelectorAll('[data-seller-order-card]');
-            const emptyFilter = document.getElementById('sellerEmptyOrderFilter');
+            switchSellerTab(initialTab, false);
 
-            if (!subTabs.length || !orderCards.length) return;
-
-            subTabs.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const targetFilter = btn.dataset.sellerOrderFilter;
-
-                    subTabs.forEach((b) => {
-                        b.classList.remove('is-active');
-                        b.setAttribute('aria-selected', 'false');
-                    });
-                    btn.classList.add('is-active');
-                    btn.setAttribute('aria-selected', 'true');
-
-                    let visible = 0;
-                    orderCards.forEach((card) => {
-                        const match = targetFilter === 'all' || card.dataset.sellerOrderCard === targetFilter;
-                        card.style.display = match ? 'block' : 'none';
-                        if (match) visible++;
-                    });
-
-                    if (emptyFilter) {
-                        emptyFilter.style.display = visible === 0 ? 'block' : 'none';
-                    }
+            document.querySelectorAll('#sellerOrdersList form').forEach((form) => {
+                form.addEventListener('submit', () => {
+                    try {
+                        sessionStorage.setItem(SELLER_TAB_STORAGE_KEY, 'orders');
+                    } catch (e) {}
                 });
             });
+
+            document.querySelectorAll('[data-order-status-filter]').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    applyOrderFilter(chip.dataset.orderStatusFilter);
+                });
+            });
+
+            const statusSelect = document.getElementById('sellerOrderStatusSelect');
+            if (statusSelect) {
+                statusSelect.addEventListener('change', (e) => {
+                    applyOrderFilter(e.target.value);
+                });
+            }
         });
     </script>
 @endsection
