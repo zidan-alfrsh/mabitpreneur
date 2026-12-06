@@ -41,182 +41,190 @@
         </div>
     </div>
 
-    {{-- Pencarian Cepat & Filter Kategori (Search di Atas Sebelum Kategori) --}}
-    <div id="katalog" class="mp-filter-bar"
-        style="display: flex; flex-direction: column; gap: 1.35rem; margin-bottom: 2.5rem;">˝ {{-- 1. Pencarian Cepat (Di Atas) --}}
-        <div class="mp-search-wrap" style="position: relative; width: 100%; max-width: 100%;">
+    {{-- Pencarian Cepat & Filter Kategori --}}
+    <div id="katalog" class="mp-filter-bar flex flex-col gap-4 mb-9">
+        {{-- Pencarian Cepat --}}
+        <div class="mp-search-wrap relative w-full md:max-w-sm">
             <svg class="mp-search-icon"
-                style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; min-width: 1rem; max-width: 1rem; color: #71717a; pointer-events: none;"
+                style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 0.95rem; height: 0.95rem; min-width: 0.95rem; max-width: 0.95rem; color: #71717a; pointer-events: none;"
                 fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
             <input type="text" id="catalogSearchInput" placeholder="Cari produk atau toko..." autocomplete="off"
-                class="mp-search-input"
-                style="width: 100%; box-sizing: border-box; padding: 0.72rem 2.4rem 0.72rem 2.6rem; border-radius: 9999px; border: 1px solid #d4d4d8; background-color: #ffffff; color: #18181b; font-size: 0.875rem; line-height: 1.35; outline: none; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);">
-            <button type="button" id="clearSearchBtn" aria-label="Hapus pencarian" class="mp-search-clear"
-                style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); display: none; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 9999px; border: none; background-color: #f4f4f5; color: #52525b; cursor: pointer;">
-                <svg style="width: 0.85rem; height: 0.85rem; min-width: 0.85rem; max-width: 0.85rem;" fill="none"
-                    stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                class="mp-search-input w-full box-border rounded-full border border-zinc-300 bg-white text-zinc-900 text-sm outline-none transition focus:border-emerald-600"
+                style="padding: 0.7rem 2.35rem 0.7rem 2.55rem;">
+            <button type="button" id="clearSearchBtn" aria-label="Hapus pencarian"
+                class="hidden items-center justify-center w-6 h-6 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 cursor-pointer transition"
+                style="position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%);">
+                <svg style="width: 0.8rem; height: 0.8rem;" fill="none" stroke="currentColor" stroke-width="2.4"
+                    viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        {{-- 2. Kategori (Dropdown di Mobile, Pills di Desktop) --}}
-        <div class="w-full">
-            {{-- Dropdown Kategori (Mobile) --}}
-            <div class="mp-category-dropdown-wrap" style="position: relative; width: 100%;">
-                <select id="categorySelectMobile" aria-label="Pilih kategori produk" class="mp-category-select"
-                    style="width: 100%; box-sizing: border-box; appearance: none; -webkit-appearance: none; padding: 0.72rem 2.45rem 0.72rem 1.1rem; border-radius: 9999px; border: 1px solid #d4d4d8; background-color: #ffffff; color: #18181b; font-size: 0.8125rem; font-weight: 700; line-height: 1.3; cursor: pointer; outline: none; box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);">
-                    <option value="all">Semua Kategori ({{ $products->count() }})</option>
-                    @foreach ($categories as $category)
-                        @php
-                            $activeCategoryCount = $products->where('category_id', $category->id)->count();
-                        @endphp
-                        @if ($activeCategoryCount > 0)
-                            <option value="{{ $category->id }}">
-                                {{ $category->name }} ({{ $activeCategoryCount }})
-                            </option>
-                        @endif
-                    @endforeach
-                </select>
-                <svg class="mp-category-chevron"
-                    style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; min-width: 1rem; max-width: 1rem; color: #71717a; pointer-events: none;"
-                    fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                </svg>
-            </div>
-
-            {{-- Pills Kategori (Tablet & Desktop) --}}
-            <div id="categoryFilterBar" class="mp-category-pills">
-                <button type="button" data-category="all" class="category-pill mp-category-pill is-active"
-                    style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 9999px; background-color: #18181b; color: #ffffff; border: 1px solid #18181b; font-size: 0.75rem; font-weight: 700; line-height: 1.2; cursor: pointer;">
-                    <span>Semua Produk</span>
-                    <span class="pill-count mp-pill-count"
-                        style="padding: 0.1rem 0.42rem; border-radius: 9999px; background-color: rgba(255,255,255,0.16); color: #e4e4e7; font-size: 0.6875rem; font-weight: 700;">{{ $products->count() }}</span>
-                </button>
-
+        {{-- Dropdown Kategori (Mobile) --}}
+        <div class="relative w-full md:hidden">
+            <select id="categorySelectMobile" aria-label="Pilih kategori produk"
+                class="w-full box-border appearance-none rounded-full border border-zinc-300 bg-white text-zinc-900 text-[13px] font-bold outline-none transition focus:border-emerald-600 cursor-pointer"
+                style="padding: 0.7rem 2.45rem 0.7rem 1.05rem;">
+                <option value="all">Semua Kategori ({{ $products->count() }})</option>
                 @foreach ($categories as $category)
                     @php
                         $activeCategoryCount = $products->where('category_id', $category->id)->count();
                     @endphp
                     @if ($activeCategoryCount > 0)
-                        <button type="button" data-category="{{ $category->id }}" class="category-pill mp-category-pill"
-                            style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 9999px; background-color: #ffffff; color: #3f3f46; border: 1px solid #e4e4e7; font-size: 0.75rem; font-weight: 600; line-height: 1.2; cursor: pointer;">
-                            <span>{{ $category->name }}</span>
-                            <span class="pill-count mp-pill-count"
-                                style="padding: 0.1rem 0.42rem; border-radius: 9999px; background-color: #f4f4f5; color: #71717a; font-size: 0.6875rem; font-weight: 700;">{{ $activeCategoryCount }}</span>
-                        </button>
+                        <option value="{{ $category->id }}">
+                            {{ $category->name }} ({{ $activeCategoryCount }})
+                        </option>
                     @endif
                 @endforeach
-            </div>
+            </select>
+            <svg style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none;"
+                fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+        </div>
+
+        {{-- Pills Kategori (Desktop) --}}
+        <div id="categoryFilterBar" class="hidden md:flex flex-wrap items-center gap-2">
+            <button type="button" data-category="all"
+                class="category-pill is-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-900 text-white border border-zinc-900 text-xs font-bold cursor-pointer transition">
+                <span>Semua Produk</span>
+                <span
+                    class="pill-count px-1.5 py-0.5 rounded-full bg-white/15 text-zinc-200 text-[11px] font-bold">{{ $products->count() }}</span>
+            </button>
+
+            @foreach ($categories as $category)
+                @php
+                    $activeCategoryCount = $products->where('category_id', $category->id)->count();
+                @endphp
+                @if ($activeCategoryCount > 0)
+                    <button type="button" data-category="{{ $category->id }}"
+                        class="category-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-zinc-700 border border-zinc-200 hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800 text-xs font-semibold cursor-pointer transition">
+                        <span>{{ $category->name }}</span>
+                        <span
+                            class="pill-count px-1.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600 text-[11px] font-bold">{{ $activeCategoryCount }}</span>
+                    </button>
+                @endif
+            @endforeach
         </div>
     </div>
 
     {{-- Grid Produk --}}
-    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-7">
         @forelse($products as $product)
-            <div class="product-card group bg-white rounded-3xl border border-zinc-200/80 overflow-hidden flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/50 transition-all duration-300"
+            <div class="product-card group bg-white rounded-2xl sm:rounded-3xl border border-zinc-200/80 overflow-hidden flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/50 transition-all duration-300"
                 data-category="{{ $product->category_id }}"
                 data-search="{{ strtolower($product->name . ' ' . $product->store->name . ' ' . $product->category->name) }}">
                 <div>
-                    {{-- Thumbnail Produk (Klik ke Detail Produk) --}}
+                    {{-- Thumbnail Produk --}}
                     <a href="{{ route('products.show', $product) }}"
-                        class="relative aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
+                        class="relative aspect-square sm:aspect-16/10 bg-linear-to-br from-zinc-100 to-emerald-50/70 overflow-hidden flex items-center justify-center border-b border-zinc-100">
                         @if ($product->image)
                             <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         @else
-                            <div class="text-center p-4">
+                            <div class="text-center p-3 sm:p-4">
                                 <div
-                                    class="w-11 h-11 mx-auto mb-2 rounded-2xl bg-white shadow-xs border border-zinc-200/60 flex items-center justify-center text-emerald-600 font-bold text-base">
+                                    class="w-9 h-9 sm:w-11 sm:h-11 mx-auto mb-1.5 sm:mb-2 rounded-xl sm:rounded-2xl bg-white shadow-xs border border-zinc-200/60 flex items-center justify-center text-emerald-600 font-bold text-sm sm:text-base">
                                     {{ strtoupper(substr($product->name, 0, 1)) }}
                                 </div>
-                                <span class="text-[11px] font-medium text-zinc-400">Foto belum tersedia</span>
+                                <span class="text-[10px] sm:text-[11px] font-medium text-zinc-400">Foto belum
+                                    tersedia</span>
                             </div>
                         @endif
 
                         <span
-                            class="absolute top-3.5 left-3.5 bg-white/90 backdrop-blur-xs text-zinc-800 text-[11px] font-semibold px-3 py-1 rounded-full shadow-xs border border-zinc-200/60">
+                            class="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 bg-white/90 backdrop-blur-xs text-zinc-800 text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs border border-zinc-200/60 max-w-[58%] truncate">
                             {{ $product->category->name }}
                         </span>
                         <span
-                            class="absolute top-3.5 right-3.5 bg-zinc-900/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+                            class="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 bg-zinc-900/75 backdrop-blur-xs text-white text-[9px] sm:text-[11px] font-medium px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shrink-0">
                             Stok {{ $product->stock }}
                         </span>
                     </a>
 
                     {{-- Detail Produk --}}
-                    <div class="p-6 pb-4">
-                        {{-- Klik Nama Toko ke Profil Toko Publik --}}
+                    <div class="p-3 sm:p-6 pb-2.5 sm:pb-4">
                         <a href="{{ route('stores.show', $product->store->slug) }}"
-                            class="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-emerald-700 mb-2 transition">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs text-zinc-500 hover:text-emerald-700 mb-1 sm:mb-2 transition max-w-full">
+                            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 shrink-0"></span>
                             <span
-                                class="font-medium text-zinc-700 hover:text-emerald-700">{{ $product->store->name }}</span>
+                                class="font-medium text-zinc-700 hover:text-emerald-700 truncate">{{ $product->store->name }}</span>
                         </a>
 
                         <a href="{{ route('products.show', $product) }}" class="block">
                             <h2
-                                class="font-bold text-lg text-zinc-900 leading-snug mb-2 group-hover:text-emerald-700 transition">
+                                class="font-bold text-xs sm:text-lg text-zinc-900 leading-snug sm:mb-2 line-clamp-2 group-hover:text-emerald-700 transition">
                                 {{ $product->name }}
                             </h2>
                         </a>
 
-                        <p class="text-sm text-zinc-500 line-clamp-2 leading-relaxed">
+                        <p class="hidden sm:block text-sm text-zinc-500 line-clamp-2 leading-relaxed">
                             {{ $product->description }}
                         </p>
                     </div>
                 </div>
 
-                {{-- Harga & Tombol Aksi --}}
-                <div class="px-6 py-4 bg-zinc-50/70 border-t border-zinc-100 flex items-center justify-between">
-                    <div>
-                        <span class="block text-[11px] text-zinc-400 font-medium">Harga</span>
-                        <span class="font-extrabold text-zinc-900 text-lg">Rp
+                {{-- Harga di Kiri & Tombol + di Kanan --}}
+                <div
+                    class="px-3 py-2.5 sm:px-6 sm:py-4 bg-zinc-50/70 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span
+                            class="block text-[10px] sm:text-[11px] text-zinc-400 font-medium leading-none mb-0.5">Harga</span>
+                        <span class="font-extrabold text-zinc-900 text-[11px] sm:text-lg block truncate leading-tight">Rp
                             {{ number_format($product->price, 0, ',', '.') }}</span>
                     </div>
 
                     @auth
                         @if (auth()->user()->isCustomer())
                             @if ($product->stock > 0)
-                                <form action="{{ route('cart.store', $product) }}" method="POST" class="add-to-cart-form">
+                                <form action="{{ route('cart.store', $product) }}" method="POST"
+                                    class="add-to-cart-form shrink-0">
                                     @csrf
-                                    <button type="submit"
-                                        class="px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95">
-                                        + Keranjang
+                                    <button type="submit" aria-label="Tambah ke keranjang"
+                                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition shadow-xs cursor-pointer active:scale-95"
+                                        style="line-height: 0;">
+                                        <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor"
+                                            stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                        </svg>
                                     </button>
                                 </form>
                             @else
-                                <span class="px-4 py-2.5 rounded-full bg-zinc-200 text-zinc-500 text-xs font-semibold">
-                                    Stok Habis
+                                <span
+                                    class="px-2 py-1 rounded-full bg-zinc-200 text-zinc-500 text-[10px] font-semibold shrink-0">
+                                    Habis
                                 </span>
                             @endif
                         @endif
                     @else
-                        <a href="{{ route('login') }}"
-                            class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-semibold transition">
-                            Beli Sekarang
+                        <a href="{{ route('login') }}" aria-label="Beli sekarang"
+                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-zinc-900 hover:bg-emerald-600 text-white flex items-center justify-center transition shrink-0"
+                            style="line-height: 0;">
+                            <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
                         </a>
                     @endauth
                 </div>
             </div>
         @empty
-            <div class="col-span-3 bg-white rounded-3xl border border-zinc-200/80 p-14 text-center">
+            <div class="col-span-2 sm:col-span-3 bg-white rounded-3xl border border-zinc-200/80 p-14 text-center">
                 <p class="text-zinc-500 text-sm">Belum ada produk yang tersedia saat ini.</p>
             </div>
         @endforelse
     </div>
 
     {{-- Empty State Saat Filter / Pencarian Tidak Ditemukan --}}
-    <div id="emptyFilterState"
-        style="display: none; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.75rem; padding: 3.5rem 1.5rem; text-align: center;">
-        <p style="font-size: 0.9rem; font-weight: 700; color: #18181b; margin: 0 0 0.35rem;">Produk tidak ditemukan</p>
-        <p style="font-size: 0.75rem; color: #71717a; margin: 0 0 1.15rem;">Coba pilih kategori lain atau ubah kata kunci
-            pencarianmu.</p>
+    <div id="emptyFilterState" class="hidden bg-white border border-zinc-200 rounded-3xl py-12 px-6 text-center">
+        <p class="text-sm font-bold text-zinc-900 mb-1">Produk tidak ditemukan</p>
+        <p class="text-xs text-zinc-500 mb-4">Coba pilih kategori lain atau ubah kata kunci pencarianmu.</p>
         <button type="button" id="resetFilterBtn"
-            style="padding: 0.6rem 1.25rem; border-radius: 9999px; border: none; background-color: #18181b; color: #ffffff; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+            class="px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer transition">
             Tampilkan Semua Produk
         </button>
     </div>
@@ -267,7 +275,9 @@
 
         function syncSearchClearButton() {
             if (!clearSearchBtn || !searchInput) return;
-            clearSearchBtn.style.display = searchInput.value.trim().length > 0 ? 'inline-flex' : 'none';
+            const hasKeyword = searchInput.value.trim().length > 0;
+            clearSearchBtn.classList.toggle('hidden', !hasKeyword);
+            clearSearchBtn.classList.toggle('flex', hasKeyword);
         }
 
         function applyCatalogFilter() {
@@ -289,7 +299,9 @@
             });
 
             if (emptyFilterState && productCards.length > 0) {
-                emptyFilterState.style.display = visibleCount === 0 ? 'block' : 'none';
+                const isEmpty = visibleCount === 0;
+                emptyFilterState.classList.toggle('hidden', !isEmpty);
+                emptyFilterState.classList.toggle('block', isEmpty);
             }
         }
 
@@ -331,14 +343,33 @@
         }
 
         // 2. Tambah ke Keranjang via AJAX (Tanpa Scroll ke Atas)
+        function updateCartBadges(count) {
+            if (count === undefined || count === null) return;
+
+            const badges = document.querySelectorAll(
+                '#cartCountBadge, #mobileCartCountBadge, [data-cart-badge]'
+            );
+
+            badges.forEach((badge) => {
+                badge.textContent = count;
+                badge.classList.remove('hidden', 'invisible', 'opacity-0');
+                if (badge.style.display === 'none') {
+                    badge.style.display = 'inline-flex';
+                }
+                badge.style.visibility = 'visible';
+                badge.style.opacity = '1';
+            });
+        }
+
         document.querySelectorAll('.add-to-cart-form').forEach((form) => {
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
 
                 const button = form.querySelector('button[type="submit"]');
-                const originalText = button.textContent.trim();
+                const originalHtml = button.innerHTML;
                 button.disabled = true;
-                button.textContent = 'Menambahkan...';
+                button.innerHTML =
+                    '<span style="font-size:0.75rem;font-weight:700;line-height:1;">…</span>';
 
                 try {
                     const response = await fetch(form.action, {
@@ -358,10 +389,14 @@
                         return;
                     }
 
-                    const badge = document.getElementById('cartCountBadge');
-                    if (badge && data.cart_count !== undefined) {
-                        badge.textContent = data.cart_count;
-                        badge.classList.remove('hidden');
+                    const nextCount = data.cart_count ?? data.count ?? data.total_items;
+                    if (nextCount !== undefined && typeof window.updateCartBadge === 'function') {
+                        window.updateCartBadge(nextCount);
+                    } else if (typeof window.updateCartBadge === 'function') {
+                        const badge = document.getElementById('mobileCartCountBadge') || document
+                            .getElementById('cartCountBadge');
+                        const current = parseInt(badge?.textContent?.trim() || '0', 10) || 0;
+                        window.updateCartBadge(current + 1);
                     }
 
                     window.showToast && window.showToast(data.message);
@@ -370,7 +405,7 @@
                         'Terjadi kesalahan koneksi. Silakan coba lagi.', true);
                 } finally {
                     button.disabled = false;
-                    button.textContent = originalText;
+                    button.innerHTML = originalHtml;
                 }
             });
         });
