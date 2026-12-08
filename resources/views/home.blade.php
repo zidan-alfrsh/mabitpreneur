@@ -14,11 +14,6 @@
         </div>
 
         <div class="relative z-10 max-w-2xl">
-            <span
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-300 text-xs font-medium mb-3 sm:mb-4">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                marketplace kreatif mahasiswa
-            </span>
             <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-2.5 sm:mb-4">
                 Temukan &amp; Dukung Karya Terbaik Mahasiswa.
             </h1>
@@ -65,11 +60,10 @@
         </div>
 
         {{-- Dropdown Kategori (Mobile) --}}
-        <div class="relative w-full md:hidden">
-            <select id="categorySelectMobile" aria-label="Pilih kategori produk"
-                class="w-full box-border appearance-none rounded-full border border-zinc-300 bg-white text-zinc-900 text-[13px] font-bold outline-none transition focus:border-emerald-600 cursor-pointer"
-                style="padding: 0.7rem 2.45rem 0.7rem 1.05rem;">
-                <option value="all">Semua Kategori ({{ $products->count() }})</option>
+        <div class="relative w-full md:hidden" id="categoryDropdownMobileWrap">
+            {{-- Tetap pertahankan elemen select tersembunyi agar skrip filter existing tetap membaca value & event change --}}
+            <select id="categorySelectMobile" aria-hidden="true" tabindex="-1" style="display: none;">
+                <option value="all" selected>Semua Kategori ({{ $products->count() }})</option>
                 @foreach ($categories as $category)
                     @php
                         $activeCategoryCount = $products->where('category_id', $category->id)->count();
@@ -81,10 +75,46 @@
                     @endif
                 @endforeach
             </select>
-            <svg style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none;"
-                fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-            </svg>
+
+            <button type="button" id="categoryDropdownMobileBtn" aria-expanded="false"
+                aria-controls="categoryDropdownMobileMenu"
+                style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 1.05rem; border-radius: 9999px; background-color: #ffffff; border: 1.5px solid #10b981; color: #18181b; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+                <span id="categoryDropdownMobileLabel"
+                    style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    Semua Kategori ({{ $products->count() }})
+                </span>
+                <svg id="categoryDropdownMobileChevron"
+                    style="width: 1rem; height: 1rem; color: #52525b; flex-shrink: 0; transition: transform 0.15s ease;"
+                    fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+
+            <div id="categoryDropdownMobileMenu"
+                style="display: none; position: absolute; left: 0; right: 0; margin-top: 0.45rem; background-color: #ffffff; border: 1px solid #e4e4e7; border-radius: 1.15rem; box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.06); padding: 0.35rem; z-index: 60;">
+                <button type="button" data-category-value="all"
+                    data-category-label="Semua Kategori ({{ $products->count() }})" class="mp-cat-option is-active"
+                    style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 0.8rem; border: none; background-color: #ecfdf5; color: #047857; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer;">
+                    <span>Semua Kategori ({{ $products->count() }})</span>
+                    <span class="mp-cat-check" style="color: #059669; font-size: 12px;">&#10003;</span>
+                </button>
+
+                @foreach ($categories as $category)
+                    @php
+                        $activeCategoryCount = $products->where('category_id', $category->id)->count();
+                        $optionText = $category->name . ' (' . $activeCategoryCount . ')';
+                    @endphp
+                    @if ($activeCategoryCount > 0)
+                        <button type="button" data-category-value="{{ $category->id }}"
+                            data-category-label="{{ $optionText }}" class="mp-cat-option"
+                            style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 0.8rem; border: none; background-color: transparent; color: #3f3f46; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer;">
+                            <span>{{ $optionText }}</span>
+                            <span class="mp-cat-check"
+                                style="display: none; color: #059669; font-size: 12px;">&#10003;</span>
+                        </button>
+                    @endif
+                @endforeach
+            </div>
         </div>
 
         {{-- Pills Kategori (Desktop) --}}
@@ -214,6 +244,46 @@
         const emptyFilterState = document.getElementById('emptyFilterState');
         const resetFilterBtn = document.getElementById('resetFilterBtn');
 
+        // Custom Dropdown Kategori (Mobile)
+        const mobileCatWrap = document.getElementById('categoryDropdownMobileWrap');
+        const mobileCatBtn = document.getElementById('categoryDropdownMobileBtn');
+        const mobileCatMenu = document.getElementById('categoryDropdownMobileMenu');
+        const mobileCatLabel = document.getElementById('categoryDropdownMobileLabel');
+        const mobileCatChevron = document.getElementById('categoryDropdownMobileChevron');
+        const mobileCatOptions = mobileCatMenu ? Array.from(mobileCatMenu.querySelectorAll('.mp-cat-option')) : [];
+
+        function setMobileCatMenuOpen(open) {
+            if (!mobileCatMenu || !mobileCatBtn) return;
+            mobileCatMenu.style.display = open ? 'block' : 'none';
+            mobileCatBtn.setAttribute('aria-expanded', String(open));
+            if (mobileCatChevron) {
+                mobileCatChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function syncMobileCategoryDropdown(val) {
+            const matched = mobileCatOptions.find((opt) => opt.dataset.categoryValue === String(val));
+            if (matched && mobileCatLabel) {
+                mobileCatLabel.textContent = matched.dataset.categoryLabel || matched.textContent.trim();
+            }
+
+            mobileCatOptions.forEach((opt) => {
+                const isSelected = opt.dataset.categoryValue === String(val);
+                const check = opt.querySelector('.mp-cat-check');
+                if (isSelected) {
+                    opt.style.backgroundColor = '#ecfdf5';
+                    opt.style.color = '#047857';
+                    opt.style.fontWeight = '700';
+                    if (check) check.style.display = 'inline';
+                } else {
+                    opt.style.backgroundColor = 'transparent';
+                    opt.style.color = '#3f3f46';
+                    opt.style.fontWeight = '600';
+                    if (check) check.style.display = 'none';
+                }
+            });
+        }
+
         function syncCategoryControls() {
             categoryPills.forEach((pill) => {
                 const isActive = pill.dataset.category === selectedCategory;
@@ -245,6 +315,8 @@
             if (categorySelectMobile && categorySelectMobile.value !== selectedCategory) {
                 categorySelectMobile.value = selectedCategory;
             }
+
+            syncMobileCategoryDropdown(selectedCategory);
         }
 
         function syncSearchClearButton() {
@@ -277,6 +349,52 @@
                 emptyFilterState.classList.toggle('hidden', !isEmpty);
                 emptyFilterState.classList.toggle('block', isEmpty);
             }
+        }
+
+        if (mobileCatBtn && mobileCatMenu) {
+            mobileCatBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = mobileCatMenu.style.display === 'block';
+                setMobileCatMenuOpen(!isOpen);
+            });
+
+            mobileCatOptions.forEach((opt) => {
+                opt.addEventListener('mouseenter', () => {
+                    if (opt.dataset.categoryValue !== selectedCategory) {
+                        opt.style.backgroundColor = '#f4f4f5';
+                    }
+                });
+                opt.addEventListener('mouseleave', () => {
+                    if (opt.dataset.categoryValue !== selectedCategory) {
+                        opt.style.backgroundColor = 'transparent';
+                    }
+                });
+                opt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const val = opt.dataset.categoryValue;
+                    selectedCategory = val;
+
+                    if (categorySelectMobile) {
+                        categorySelectMobile.value = val;
+                    }
+
+                    syncCategoryControls();
+                    applyCatalogFilter();
+                    setMobileCatMenuOpen(false);
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (mobileCatWrap && !mobileCatWrap.contains(e.target)) {
+                    setMobileCatMenuOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    setMobileCatMenuOpen(false);
+                }
+            });
         }
 
         categoryPills.forEach((pill) => {

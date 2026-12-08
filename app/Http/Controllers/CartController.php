@@ -12,14 +12,21 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
+    private function activeCartQuantity(int $userId): int
+    {
+        return (int) Cart::where('user_id', $userId)
+            ->whereHas('product', fn($q) => $q->where('is_active', true))
+            ->sum('quantity');
+    }
+
     public function index(): View
     {
         $carts = Cart::with(['product.store', 'product.category'])
             ->where('user_id', Auth::id())
-            ->whereHas('product', fn ($q) => $q->where('is_active', true))
+            ->whereHas('product', fn($q) => $q->where('is_active', true))
             ->get();
 
-        $groupedCarts = $carts->groupBy(fn ($item) => $item->product->store_id);
+        $groupedCarts = $carts->groupBy(fn($item) => $item->product->store_id);
 
         return view('cart.index', compact('carts', 'groupedCarts'));
     }
@@ -68,7 +75,7 @@ class CartController extends Controller
             ]);
         }
 
-        $cartCount = Cart::where('user_id', Auth::id())->sum('quantity');
+        $cartCount = $this->activeCartQuantity((int) Auth::id());
         $successMessage = "{$product->name} ditambahkan ke keranjang.";
 
         if ($request->expectsJson()) {

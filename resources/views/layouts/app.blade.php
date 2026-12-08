@@ -58,6 +58,14 @@
                     ? 'Penjual'
                     : 'Pembeli'))
             : '';
+
+        $isSellerUser = $currentUser ? $currentUser->isSeller() : false;
+        $avatarBg = $isSellerUser ? '#fef3c7' : '#d1fae5';
+        $avatarColor = $isSellerUser ? '#b45309' : '#047857';
+        $avatarBorder = $isSellerUser ? '#fcd34d' : '#a7f3d0';
+        $statusDotColor = $isSellerUser ? '#f59e0b' : '#10b981';
+        $roleTextColor = $isSellerUser ? '#d97706' : '#047857';
+
         $avatarUrl = null;
         if ($currentUser) {
             foreach (['avatar_url', 'avatar', 'profile_photo_url', 'photo_url', 'photo', 'image'] as $attr) {
@@ -181,20 +189,24 @@
                             aria-controls="profileDropdownMenu"
                             class="pl-1.5 pr-3 py-1 rounded-full bg-white hover:bg-zinc-50 border border-zinc-200/90 hover:border-zinc-300 text-zinc-800 inline-flex items-center gap-2 whitespace-nowrap transition-all duration-150 cursor-pointer shadow-2xs">
                             <span
-                                class="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs shrink-0 overflow-hidden border border-emerald-200/80">
-                                @if ($avatarUrl)
-                                    <img src="{{ $avatarUrl }}" alt="Foto {{ auth()->user()->name }}"
-                                        class="w-full h-full object-cover">
-                                @else
-                                    <span>{{ $userInitial }}</span>
-                                @endif
+                                style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; flex-shrink: 0;">
                                 <span
-                                    class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                                    style="display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 9999px; background-color: {{ $avatarBg }}; color: {{ $avatarColor }}; font-weight: 800; font-size: 0.78rem; line-height: 1; overflow: hidden; border: 1px solid {{ $avatarBorder }};">
+                                    @if ($avatarUrl)
+                                        <img src="{{ $avatarUrl }}" alt="Foto {{ auth()->user()->name }}"
+                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    @else
+                                        <span>{{ $userInitial }}</span>
+                                    @endif
+                                </span>
+                                <span
+                                    style="position: absolute; bottom: -1px; right: -1px; width: 0.62rem; height: 0.62rem; border-radius: 9999px; background-color: {{ $statusDotColor }}; border: 2px solid #ffffff; z-index: 2;"></span>
                             </span>
 
                             <span class="flex flex-col items-start text-left leading-tight">
                                 <span class="text-xs font-bold text-zinc-900">{{ auth()->user()->name }}</span>
-                                <span class="text-[10px] font-semibold text-emerald-700 tracking-wide">
+                                <span style="color: {{ $roleTextColor }};"
+                                    class="text-[10px] font-semibold tracking-wide">
                                     {{ $roleLabel }}
                                 </span>
                             </span>
@@ -209,7 +221,8 @@
                             class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-zinc-200/90 shadow-lg p-1.5 z-50">
                             <div class="flex items-center gap-2.5 px-3 py-2.5 border-b border-zinc-100 mb-1">
                                 <span
-                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs shrink-0 overflow-hidden border border-emerald-200/80">
+                                    style="background-color: {{ $avatarBg }}; color: {{ $avatarColor }}; border-color: {{ $avatarBorder }};"
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full font-extrabold text-xs shrink-0 overflow-hidden border">
                                     @if ($avatarUrl)
                                         <img src="{{ $avatarUrl }}" alt="Foto {{ auth()->user()->name }}"
                                             class="w-full h-full object-cover">
@@ -219,7 +232,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-zinc-900 truncate">{{ auth()->user()->name }}</p>
-                                    <p class="text-[11px] font-medium text-emerald-700">
+                                    <p style="color: {{ $roleTextColor }};" class="text-[11px] font-semibold">
                                         {{ $roleSubLabel }}
                                     </p>
                                 </div>
@@ -335,14 +348,16 @@
             </div>
         </div>
 
-        {{-- Drawer Menu Mobile --}}
-        <div id="mobileNavDrawer" class="hidden border-t border-zinc-200/80 bg-white px-4 py-4 shadow-lg">
+        {{-- Dropdown Menu Mobile Glossy (Tidak Mendorong Konten) --}}
+        <div id="mobileNavDrawer" class="hidden border-t border-zinc-200/70 px-4 py-4 shadow-xl"
+            style="position: absolute; left: 0; right: 0; top: 100%; z-index: 60; background-color: rgba(255, 255, 255, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
             <div class="max-w-7xl mx-auto flex flex-col gap-1.5 text-sm font-medium">
                 @auth
-                    <div
-                        class="flex items-center gap-2.5 px-3.5 py-2.5 mb-1.5 rounded-2xl bg-zinc-50 border border-zinc-200/70">
+                    <div class="flex items-center gap-2.5 px-3.5 py-2.5 mb-1.5 rounded-2xl border border-zinc-200/70"
+                        style="background-color: rgba(255, 255, 255, 0.65);">
                         <span
-                            class="relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs shrink-0 overflow-hidden border border-emerald-200/80">
+                            style="background-color: {{ $avatarBg }}; color: {{ $avatarColor }}; border-color: {{ $avatarBorder }};"
+                            class="relative inline-flex items-center justify-center w-8 h-8 rounded-full font-extrabold text-xs shrink-0 overflow-hidden border">
                             @if ($avatarUrl)
                                 <img src="{{ $avatarUrl }}" alt="Foto {{ auth()->user()->name }}"
                                     class="w-full h-full object-cover">
@@ -352,7 +367,7 @@
                         </span>
                         <div class="flex flex-col min-w-0 leading-tight">
                             <span class="font-bold text-zinc-900 truncate">{{ auth()->user()->name }}</span>
-                            <span class="text-[11px] font-semibold text-emerald-700">
+                            <span style="color: {{ $roleTextColor }};" class="text-[11px] font-semibold">
                                 {{ $roleLabel }}
                             </span>
                         </div>
@@ -361,7 +376,7 @@
 
                 {{-- Katalog --}}
                 <a href="{{ route('home') }}"
-                    class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('home') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-100' }}">
+                    class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('home') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-800 hover:bg-white/75' }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -373,7 +388,7 @@
                 @auth
                     @if (auth()->user()->isSuperAdmin())
                         <a href="{{ route('admin.dashboard') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-semibold' }}">
+                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'text-emerald-700 bg-emerald-50/75 hover:bg-emerald-100/80 font-semibold' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -382,7 +397,7 @@
                             <span>Dashboard Admin</span>
                         </a>
                         <a href="{{ route('admin.reports.index') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('admin.reports.*') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-100' }}">
+                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('admin.reports.*') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-800 hover:bg-white/75' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -392,7 +407,7 @@
                         </a>
                     @elseif(auth()->user()->isSeller())
                         <a href="{{ route('seller.dashboard') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('seller.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 font-semibold' }}">
+                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('seller.dashboard') ? 'bg-emerald-600 text-white font-semibold' : 'text-emerald-700 bg-emerald-50/75 hover:bg-emerald-100/80 font-semibold' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -401,7 +416,7 @@
                             <span>Dashboard Toko</span>
                         </a>
                         <a href="{{ route('seller.reports.index') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('seller.reports.*') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-100' }}">
+                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ request()->routeIs('seller.reports.*') ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-800 hover:bg-white/75' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -412,7 +427,7 @@
                     @else
                         {{-- Keranjang --}}
                         <a href="{{ route('cart.index') }}"
-                            class="flex items-center justify-between px-4 py-2.5 rounded-xl transition {{ request()->routeIs('cart.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-100' }}">
+                            class="flex items-center justify-between px-4 py-2.5 rounded-xl transition {{ request()->routeIs('cart.*') ? 'bg-emerald-600 text-white font-semibold' : 'text-zinc-800 hover:bg-white/75' }}">
                             <span class="inline-flex items-center gap-2.5">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                     viewBox="0 0 24 24">
@@ -430,7 +445,7 @@
 
                         {{-- Pesanan --}}
                         <a href="{{ route('orders.index') }}"
-                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ $isOrdersActive ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-100' }}">
+                            class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition {{ $isOrdersActive ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-800 hover:bg-white/75' }}">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -442,7 +457,7 @@
 
                     {{-- Edit Profil (Mobile) --}}
                     <a href="{{ $editProfileUrl }}"
-                        class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-zinc-700 hover:bg-zinc-100 transition">
+                        class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-zinc-800 hover:bg-white/75 transition">
                         <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" stroke="currentColor"
                             stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -452,10 +467,11 @@
                     </a>
 
                     {{-- Keluar --}}
-                    <form action="{{ route('logout') }}" method="POST" class="mt-2 pt-2 border-t border-zinc-100">
+                    <form action="{{ route('logout') }}" method="POST" class="mt-2 pt-2 border-t border-zinc-200/70">
                         @csrf
                         <button type="submit"
-                            class="w-full flex items-center gap-2.5 text-left px-4 py-2.5 rounded-xl bg-red-50/70 hover:bg-red-50 text-red-600 font-semibold text-sm transition cursor-pointer">
+                            class="w-full flex items-center gap-2.5 text-left px-4 py-2.5 rounded-xl hover:bg-red-50/80 text-red-600 font-semibold text-sm transition cursor-pointer"
+                            style="background-color: rgba(254, 242, 242, 0.72);">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -465,9 +481,10 @@
                         </button>
                     </form>
                 @else
-                    <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-zinc-100">
+                    <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-zinc-200/70">
                         <a href="{{ route('login') }}"
-                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-200 bg-white text-zinc-800 font-semibold hover:bg-zinc-50 transition">
+                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-200/80 text-zinc-800 font-semibold hover:bg-white/90 transition"
+                            style="background-color: rgba(255, 255, 255, 0.75);">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -775,6 +792,18 @@
     <script>
         let toastTimer;
         const flashTimers = {};
+        const CART_COUNT_STORAGE_KEY = 'mp_cart_count_user_{{ auth()->id() ?? 'guest' }}';
+
+        window.getStoredCartBadgeCount = function() {
+            try {
+                const raw = sessionStorage.getItem(CART_COUNT_STORAGE_KEY);
+                if (raw === null) return null;
+                const parsed = parseInt(raw, 10);
+                return Number.isNaN(parsed) ? null : Math.max(0, parsed);
+            } catch (e) {
+                return null;
+            }
+        };
 
         window.hideToast = function() {
             clearTimeout(toastTimer);
@@ -847,8 +876,14 @@
             }, 300);
         };
 
-        window.updateCartBadge = function(newCount) {
+        window.updateCartBadge = function(newCount, persist = true) {
             const countNum = Math.max(0, Number(newCount ?? 0));
+
+            if (persist) {
+                try {
+                    sessionStorage.setItem(CART_COUNT_STORAGE_KEY, String(countNum));
+                } catch (e) {}
+            }
 
             ['cartCountBadge', 'mobileCartCountBadge', 'drawerCartCountBadge'].forEach((id) => {
                 const badge = document.getElementById(id);
@@ -864,7 +899,25 @@
             });
         };
 
+        function syncBadgeFromServerOrStorage() {
+            const serverCount = {{ (int) $cartCount }};
+            window.updateCartBadge(serverCount, true);
+        }
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                const storedCount = window.getStoredCartBadgeCount();
+                if (storedCount !== null) {
+                    window.updateCartBadge(storedCount, false);
+                }
+            } else {
+                syncBadgeFromServerOrStorage();
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
+            syncBadgeFromServerOrStorage();
+
             [{
                     id: 'flashSuccessAlert',
                     progressId: 'flashSuccessProgress'

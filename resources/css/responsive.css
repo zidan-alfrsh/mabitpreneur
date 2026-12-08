@@ -196,8 +196,8 @@ main {
     outline: none;
     padding: 0;
     -moz-appearance: textfield;
+    appearance: textfield;
 }
-
 @media (min-width: 640px) {
     .qty-stepper input {
         width: 2.35rem;

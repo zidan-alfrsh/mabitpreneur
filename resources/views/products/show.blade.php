@@ -23,6 +23,12 @@
             }
         }
 
+        @media (max-width: 1023px) {
+            #toastNotification {
+                bottom: 5.5rem !important;
+            }
+        }
+
         .pdp-top-nav {
             display: flex;
             align-items: center;
@@ -766,6 +772,37 @@
         const pdpCartForm = document.getElementById('pdpCartForm');
         const checkoutUrl = "{{ route('checkout.show', $product->store) }}";
 
+        function applyCartBadgeCount(data) {
+            const nextCount = data?.cart_count ?? data?.count ?? data?.total_items;
+            const addedQty = parseInt(pdpFormQty?.value || qtyInput?.value || '1', 10) || 1;
+
+            if (nextCount !== undefined && nextCount !== null) {
+                if (typeof window.updateCartBadge === 'function') {
+                    window.updateCartBadge(nextCount);
+                } else {
+                    document.querySelectorAll('#cartCountBadge, #mobileCartCountBadge, #drawerCartCountBadge')
+                        .forEach((b) => {
+                            b.textContent = String(nextCount);
+                            b.classList.remove('hidden');
+                            b.style.display = 'inline-flex';
+                        });
+                }
+                return;
+            }
+
+            const refBadge = document.getElementById('mobileCartCountBadge') || document.getElementById('cartCountBadge');
+            const current = parseInt(refBadge?.textContent?.trim() || '0', 10) || 0;
+            const fallbackCount = current + addedQty;
+
+            if (typeof window.updateCartBadge === 'function') {
+                window.updateCartBadge(fallbackCount);
+            } else if (refBadge) {
+                refBadge.textContent = String(fallbackCount);
+                refBadge.classList.remove('hidden');
+                refBadge.style.display = 'inline-flex';
+            }
+        }
+
         async function addToCartRequest() {
             if (!pdpCartForm) return null;
             const response = await fetch(pdpCartForm.action, {
@@ -784,12 +821,7 @@
                 return null;
             }
 
-            const badge = document.getElementById('cartCountBadge');
-            if (badge && data.cart_count !== undefined) {
-                badge.textContent = data.cart_count;
-                badge.classList.remove('hidden');
-            }
-
+            applyCartBadgeCount(data);
             return data;
         }
 
