@@ -1,0 +1,301 @@
+.pdp-page {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding-bottom: 6.25rem;
+}
+
+@media (min-width: 1024px) {
+    .pdp-page {
+        padding-bottom: 2rem;
+    }
+}
+
+@media (max-width: 1023px) {
+    #toastNotification {
+        bottom: 5.5rem !important;
+    }
+}
+
+.pdp-top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.pdp-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border: 1px solid #e4e4e7;
+    color: #18181b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.pdp-back-btn:hover {
+    border-color: #10b981;
+    background-color: #ecfdf5;
+    color: #047857;
+}
+
+.pdp-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+}
+
+@media (min-width: 1024px) {
+    .pdp-grid {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+}
+
+.pdp-box {
+    background-color: #ffffff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.95rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.pdp-gallery {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #f4f4f5;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pdp-gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pdp-cat-pill {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e4e4e7;
+    color: #18181b;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.pdp-stock-pill {
+    position: absolute;
+    bottom: 0.65rem;
+    right: 0.65rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    background-color: rgba(24, 24, 27, 0.72);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.pdp-meta-row {
+    padding: 0.65rem 0.85rem;
+    border-top: 1px solid #f4f4f5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+}
+
+.pdp-qty-control {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d4d4d8;
+    border-radius: 0.45rem;
+    background-color: #ffffff;
+    height: 2rem;
+    overflow: hidden;
+}
+
+.pdp-qty-control button {
+    width: 1.85rem;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #18181b;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pdp-qty-control button:hover {
+    background-color: #f4f4f5;
+}
+
+.pdp-qty-control input {
+    width: 2rem;
+    border: none;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #18181b;
+    outline: none;
+    background: transparent;
+}
+
+.pdp-accordion-trigger {
+    width: 100%;
+    background: #ffffff;
+    border: none;
+    padding: 0.8rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #18181b;
+    cursor: pointer;
+    text-align: left;
+}
+
+.pdp-accordion-body {
+    padding: 0 0.9rem 0.85rem;
+    font-size: 0.78rem;
+    color: #3f3f46;
+    line-height: 1.55;
+    border-top: 1px solid #f4f4f5;
+}
+
+.pdp-store-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #f4f4f5;
+    text-align: center;
+}
+
+.pdp-store-stat-item {
+    padding: 0.6rem 0.4rem;
+}
+
+.pdp-store-stat-item:not(:last-child) {
+    border-right: 1px solid #f4f4f5;
+}
+
+.pdp-related-scroll {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+}
+
+.pdp-related-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.pdp-related-card {
+    width: 9.25rem;
+    min-width: 9.25rem;
+    background-color: #ffffff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.pdp-related-card:hover {
+    border-color: #10b981;
+}
+
+.pdp-bottom-bar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 1.15rem;
+    z-index: 45;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid #e4e4e7;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 1024px) {
+    .pdp-bottom-bar {
+        position: static;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        margin-top: 0.85rem;
+        padding: 0.65rem;
+        background-color: #fafafa;
+        backdrop-filter: none;
+        border-radius: 0.95rem;
+        box-shadow: none;
+    }
+}
+
+.pdp-cart-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.7rem;
+    background-color: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.pdp-cart-icon-btn:hover {
+    background-color: #d1fae5;
+    border-color: #34d399;
+}
+
+.pdp-buy-cta-btn {
+    flex: 1;
+    height: 2.75rem;
+    border-radius: 0.7rem;
+    background-color: #059669;
+    color: #ffffff;
+    border: none;
+    padding: 0 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.45);
+    transition: background-color 0.15s ease;
+}
+
+.pdp-buy-cta-btn:hover {
+    background-color: #047857;
+}
